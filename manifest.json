@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "PONDOK ADMIN PRO",
-  "short_name": "PondokAdmin",
-  "description": "Sistem Administrasi dan Pengelolaan Keuangan Pondok Pesantren dengan Backup Google Drive.",
+  "name": "AmanahKas",
+  "short_name": "AmanahKas",
+  "description": "Aplikasi Administrasi dan Pengelolaan Keuangan Pondok Pesantren dengan Backup Google Drive.",
   "lang": "id",
   "start_url": "./",
   "scope": "./",
@@ -12,7 +12,7 @@
     "minimal-ui"
   ],
   "orientation": "portrait",
-  "background_color": "#142B45",
+  "background_color": "#F5F7FA",
   "theme_color": "#142B45",
   "categories": [
     "finance",
