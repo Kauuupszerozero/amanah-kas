@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#142B45" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <title>PONDOK ADMIN PRO — Sistem Administrasi & Keuangan Pesantren</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#142B45',
+            'navy-light': '#1E3A5F',
+            emerald: {
+              DEFAULT: '#15966A',
+              dark: '#107854',
+              soft: '#E6F5EF'
+            },
+            gold: {
+              DEFAULT: '#D8B56D',
+              soft: '#FAF3E3'
+            },
+            danger: {
+              DEFAULT: '#DC5353',
+              soft: '#FDECEC'
+            },
+            bgapp: '#F5F7FA',
+            surface: '#FFFFFF',
+            ink: '#182433',
+            muted: '#718096'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    html, body {
+      background-color: #F5F7FA;
+      color: #182433;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .nav-active {
+      background-color: rgba(216, 181, 109, 0.16);
+      color: #FFFFFF !important;
+      border-left: 3px solid #D8B56D;
+    }
+    .mobile-nav-active {
+      color: #142B45 !important;
+      font-weight: 600;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+      main { margin-left: 0 !important; padding: 0 !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="bg-bgapp text-ink antialiased overflow-x-hidden">
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-[92vw] sm:max-w-sm pointer-events-none no-print"></div>
+
+  <!-- Sidebar Desktop -->
+  <aside id="desktop-sidebar" class="no-print hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 lg:w-64 bg-navy text-slate-200 z-40 shadow-lg">
+    <div class="flex items-center gap-3 px-5 py-4 border-b border-white/10">
+      <div class="w-10 h-10 rounded-xl bg-gold flex items-center justify-center text-navy font-extrabold text-lg shrink-0 shadow">PA</div>
+      <div class="min-w-0">
+        <div class="font-bold text-white tracking-tight text-sm leading-tight truncate">PONDOK ADMIN PRO</div>
+        <div id="sidebar-pondok-name" class="text-[11px] text-slate-300 truncate">Keuangan & Administrasi</div>
+      </div>
+    </div>
+    <nav id="sidebar-nav" class="flex-1 overflow-y-auto py-3 px-2 space-y-4 no-scrollbar"></nav>
+    <div class="p-4 border-t border-white/10 text-xs text-slate-300 flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-full bg-emerald/20 text-emerald flex items-center justify-center font-semibold">AD</div>
+      <div class="min-w-0 flex-1">
+        <div class="text-white font-medium truncate">Administrator</div>
+        <div class="text-[11px] text-slate-400">Penyimpanan Lokal Aman</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile Drawer Overlay -->
+  <div id="mobile-drawer-overlay" class="no-print hidden fixed inset-0 bg-slate-900/50 z-50 lg:hidden" data-action="close-drawer"></div>
+  <aside id="mobile-drawer" class="no-print hidden fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-navy text-slate-200 z-50 flex-col shadow-2xl lg:hidden">
+    <div class="flex items-center justify-between px-4 py-4 border-b border-white/10">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-gold flex items-center justify-center text-navy font-extrabold text-sm">PA</div>
+        <div>
+          <div class="font-bold text-white text-sm leading-tight">PONDOK ADMIN PRO</div>
+          <div class="text-[11px] text-slate-300">Menu Lengkap</div>
+        </div>
+      </div>
+      <button type="button" data-action="close-drawer" class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10" aria-label="Tutup menu">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <nav id="drawer-nav" class="flex-1 overflow-y-auto py-3 px-2 space-y-4 no-scrollbar"></nav>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="lg:pl-64 min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="no-print sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-slate-200/80 px-4 lg:px-6 py-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" data-action="open-drawer" class="lg:hidden p-2 -ml-2 rounded-lg text-navy hover:bg-slate-100 shrink-0" aria-label="Buka menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 id="page-title" class="text-base sm:text-lg font-bold text-navy truncate">Dashboard</h1>
+            <p id="page-subtitle" class="text-[11px] sm:text-xs text-muted truncate">Ringkasan saldo, arus kas, dan aktivitas pondok</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gold-soft text-amber-900 text-[11px] font-medium border border-gold/40">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald"></span> Data Lokal / Demo
+          </span>
+          <button type="button" data-action="quick-add-tx" data-tx-type="income" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald text-white text-xs font-semibold hover:bg-emerald-dark transition shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Pemasukan</span>
+          </button>
+          <button type="button" data-action="quick-add-tx" data-tx-type="expense" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-navy text-white text-xs font-semibold hover:bg-navy-light transition shadow-sm">
+            <i data-lucide="minus" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Pengeluaran</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- View Container -->
+    <main id="app-content" class="flex-1 p-4 lg:p-6 pb-24 lg:pb-8 max-w-[1400px] w-full mx-auto"></main>
+  </div>
+
+  <!-- Bottom Navigation Mobile -->
+  <nav id="mobile-bottom-nav" class="no-print lg:hidden fixed bottom-0 inset-x-0 bg-surface border-t border-slate-200 z-30 grid grid-cols-5 px-1 py-1.5 shadow-[0_-2px_10px_rgba(20,43,69,0.06)]">
+    <button type="button" data-nav="dashboard" class="flex flex-col items-center justify-center py-1 text-[10px] text-muted">
+      <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i>
+      <span>Beranda</span>
+    </button>
+    <button type="button" data-nav="pemasukan" class="flex flex-col items-center justify-center py-1 text-[10px] text-muted">
+      <i data-lucide="arrow-down-left" class="w-5 h-5 mb-0.5"></i>
+      <span>Masuk</span>
+    </button>
+    <button type="button" data-nav="pengeluaran" class="flex flex-col items-center justify-center py-1 text-[10px] text-muted">
+      <i data-lucide="arrow-up-right" class="w-5 h-5 mb-0.5"></i>
+      <span>Keluar</span>
+    </button>
+    <button type="button" data-nav="laporan" class="flex flex-col items-center justify-center py-1 text-[10px] text-muted">
+      <i data-lucide="file-bar-chart" class="w-5 h-5 mb-0.5"></i>
+      <span>Laporan</span>
+    </button>
+    <button type="button" data-action="open-drawer" class="flex flex-col items-center justify-center py-1 text-[10px] text-muted">
+      <i data-lucide="grid" class="w-5 h-5 mb-0.5"></i>
+      <span>Lainnya</span>
+    </button>
+  </nav>
+
+  <!-- Generic Modal -->
+  <div id="modal-overlay" class="no-print hidden fixed inset-0 bg-slate-900/55 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modal-panel" class="bg-surface w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <h2 id="modal-title" class="text-base font-bold text-navy">Formulir</h2>
+        <button type="button" data-action="close-modal" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-slate-100" aria-label="Tutup modal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Confirm / Reason Dialog -->
+  <div id="confirm-overlay" class="no-print hidden fixed inset-0 bg-slate-900/60 z-[80] flex items-center justify-center p-4">
+    <div class="bg-surface w-full max-w-md rounded-2xl shadow-2xl p-5 space-y-4">
+      <h3 id="confirm-title" class="text-base font-bold text-navy">Konfirmasi</h3>
+      <p id="confirm-message" class="text-sm text-muted"></p>
+      <div id="confirm-reason-wrap" class="hidden">
+        <label class="block text-xs font-semibold text-ink mb-1" for="confirm-reason-input">Alasan Pembatalan / Koreksi (wajib)</label>
+        <textarea id="confirm-reason-input" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/25" placeholder="Contoh: Salah input nominal, diganti nomor baru..."></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="confirm-cancel-btn" class="px-4 py-2 rounded-lg text-xs font-semibold text-muted hover:bg-slate-100">Batal</button>
+        <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-danger text-white hover:bg-red-700">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'pondok_admin_pro_v2';
+      let cashflowChartInstance = null;
+      let expensePieInstance = null;
+      let pendingConfirmCallback = null;
+      let pendingConfirmRequireReason = false;
+
+      const MENU_GROUPS = [
+        {
+          label: 'UTAMA',
+          items: [
+            { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard', subtitle: 'Ringkasan saldo, arus kas, dan aktivitas pondok' },
+            { id: 'keuangan', label: 'Keuangan', icon: 'wallet-cards', subtitle: 'Buku besar konsolidasi dan pintasan transaksi' }
+          ]
+        },
+        {
+          label: 'KAS & TRANSAKSI',
+          items: [
+            { id: 'pemasukan', label: 'Pemasukan', icon: 'arrow-down-left', subtitle: 'Kelola penerimaan dana, draft, posting, dan bukti' },
+            { id: 'pengeluaran', label: 'Pengeluaran', icon: 'arrow-up-right', subtitle: 'Catat pengeluaran dengan validasi saldo tersedia' },
+            { id: 'kas-rekening', label: 'Kas & Rekening', icon: 'landmark', subtitle: 'Multi-akun, mutasi antar-akun, dan rekonsiliasi' }
+          ]
+        },
+        {
+          label: 'PENGAWASAN DANA',
+          items: [
+            { id: 'anggaran', label: 'Anggaran', icon: 'pie-chart', subtitle: 'Plafon, revisi, realisasi, dan sisa anggaran' },
+            { id: 'alokasi', label: 'Alokasi Dana', icon: 'split', subtitle: 'Rencana pembagian dana non-kas per unit' },
+            { id: 'penyaluran', label: 'Penyaluran Dana', icon: 'send', subtitle: 'Pencairan dana ke unit atau penerima' },
+            { id: 'pertanggungjawaban', label: 'Pertanggungjawaban', icon: 'clipboard-check', subtitle: 'LPJ, rincian belanja, sisa, dan pengembalian' }
+          ]
+        },
+        {
+          label: 'ADMINISTRASI',
+          items: [
+            { id: 'administrasi', label: 'Administrasi', icon: 'mail', subtitle: 'Arsip surat masuk dan surat keluar' },
+            { id: 'arsip', label: 'Arsip Dokumen', icon: 'folder-archive', subtitle: 'Penyimpanan terindeks bukti dan dokumen' },
+            { id: 'tugas-agenda', label: 'Tugas & Agenda', icon: 'calendar-check', subtitle: 'Daftar tugas, prioritas, dan tenggat waktu' }
+          ]
+        },
+        {
+          label: 'SISTEM',
+          items: [
+            { id: 'laporan', label: 'Laporan', icon: 'file-bar-chart', subtitle: 'Rekap keuangan, buku kas, cetak, dan ekspor CSV' },
+            { id: 'pengaturan', label: 'Pengaturan', icon: 'settings', subtitle: 'Konfigurasi, audit trail, backup, dan restore' }
+          ]
+        }
+      ];
+
+      function todayISO() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function addDaysISO(offset) {
+        const d = new Date();
+        d.setDate(d.getDate() + offset);
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function uid(prefix) {
+        return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatIDR(num) {
+        const n = Math.round(Number(num) || 0);
+        const sign = n < 0 ? '-' : '';
+        return sign + 'Rp ' + Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      function toIntMoney(val) {
+        const cleaned = String(val ?? '').replace(/[^\d]/g, '');
+        const n = parseInt(cleaned, 10);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function genNumber(prefix, existingList, field) {
+        const d = new Date();
+        const ym = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}`;
+        let maxSeq = 0;
+        const pattern = new RegExp(`^${prefix}-${ym}-(\\d+)$`);
+        for (const item of existingList) {
+          const m = String(item[field] || '').match(pattern);
+          if (m) maxSeq = Math.max(maxSeq, parseInt(m[1], 10));
+        }
+        return `${prefix}-${ym}-${String(maxSeq + 1).padStart(4, '0')}`;
+      }
+
+      function createSeedData() {
+        const d0 = todayISO();
+        const d2 = addDaysISO(-2);
+        const d5 = addDaysISO(-5);
+        const d10 = addDaysISO(-10);
+        const d15 = addDaysISO(-15);
+        const next3 = addDaysISO(3);
+        const next7 = addDaysISO(7);
+        const past1 = addDaysISO(-1);
+
+        return {
+          settings: {
+            pondokName: 'Pondok Pesantren (Contoh Demo)',
+            allowNegativeBalance: false,
+            activePeriod: 'bulan'
+          },
+          accounts: [
+            { id: 'acc_utama', code: 'KAS-01', name: 'Kas Utama', type: 'Kas Tunai', openingBalance: 15000000, isActive: true },
+            { id: 'acc_ops', code: 'KAS-02', name: 'Kas Operasional', type: 'Kas Tunai', openingBalance: 4500000, isActive: true },
+            { id: 'acc_edu', code: 'KAS-03', name: 'Kas Pendidikan', type: 'Kas Khusus', openingBalance: 8000000, isActive: true },
+            { id: 'acc_bank', code: 'BNK-01', name: 'Rekening Bank BSI', type: 'Rekening Bank', openingBalance: 42000000, isActive: true }
+          ],
+          categories: {
+            income: ['Syahriah / SPP', 'Infak & Sedekah', 'Wakaf Pembangunan', 'Donasi Umum', 'Pengembalian LPJ'],
+            expense: ['Konsumsi / Dapur', 'Listrik & Air', 'Gaji / Kafalah', 'Perlengkapan Belajar', 'Pemeliharaan Gedung', 'Operasional Kantor']
+          },
+          units: ['Kepengasuhan', 'Dapur & Konsumsi', 'Madrasah / Pendidikan', 'Sarana & Prasarana', 'Kesekretariatan'],
+          transactions: [
+            { id: 'tx_1', txNumber: 'IN-202612-0001', type: 'income', date: d15, accountId: 'acc_bank', category: 'Syahriah / SPP', unit: 'Madrasah / Pendidikan', counterparty: 'Wali Santri Batch 1', method: 'Transfer Bank', amount: 18500000, description: 'Contoh penerimaan syahriah santri bulan berjalan', status: 'posted', voidReason: '', proofName: '', proofData: '' },
+            { id: 'tx_2', txNumber: 'IN-202612-0002', type: 'income', date: d10, accountId: 'acc_utama', category: 'Infak & Sedekah', unit: 'Kepengasuhan', counterparty: 'Jamaah Pengajian', method: 'Tunai', amount: 5200000, description: 'Contoh kotak infak pengajian bulanan', status: 'posted', voidReason: '', proofName: '', proofData: '' },
+            { id: 'tx_3', txNumber: 'EX-202612-0001', type: 'expense', date: d5, accountId: 'acc_ops', category: 'Listrik & Air', unit: 'Sarana & Prasarana', counterparty: 'PLN & PDAM', method: 'Transfer Bank', amount: 1850000, description: 'Contoh tagihan utilitas asrama putra', status: 'posted', voidReason: '', proofName: '', proofData: '' },
+            { id: 'tx_4', txNumber: 'EX-202612-0002', type: 'expense', date: d2, accountId: 'acc_edu', category: 'Perlengkapan Belajar', unit: 'Madrasah / Pendidikan', counterparty: 'Toko Kitab Al-Hikmah', method: 'Tunai', amount: 2400000, description: 'Contoh pengadaan papan tulis & spidol', status: 'posted', voidReason: '', proofName: '', proofData: '' },
+            { id: 'tx_5', txNumber: 'EX-202612-0003', type: 'expense', date: d0, accountId: 'acc_ops', category: 'Konsumsi / Dapur', unit: 'Dapur & Konsumsi', counterparty: 'Agen Sembako', method: 'Tunai', amount: 1200000, description: 'Contoh draft belanja sayur mingguan', status: 'draft', voidReason: '', proofName: '', proofData: '' }
+          ],
+          transfers: [
+            { id: 'trf_1', transferNumber: 'TRF-202612-0001', date: d10, fromAccountId: 'acc_bank', toAccountId: 'acc_ops', amount: 5000000, description: 'Contoh tarik tunai untuk kas operasional', status: 'posted', voidReason: '' }
+          ],
+          reconciliations: [],
+          budgets: [
+            { id: 'bg_1', period: 'Desember 2026', category: 'Konsumsi / Dapur', unit: 'Dapur & Konsumsi', initial: 15000000, revision: 1000000, committed: 3000000 },
+            { id: 'bg_2', period: 'Desember 2026', category: 'Listrik & Air', unit: 'Sarana & Prasarana', initial: 3000000, revision: 0, committed: 0 },
+            { id: 'bg_3', period: 'Desember 2026', category: 'Perlengkapan Belajar', unit: 'Madrasah / Pendidikan', initial: 6000000, revision: 0, committed: 1500000 },
+            { id: 'bg_4', period: 'Desember 2026', category: 'Pemeliharaan Gedung', unit: 'Sarana & Prasarana', initial: 8000000, revision: -1000000, committed: 0 }
+          ],
+          allocations: [
+            { id: 'al_1', budgetId: 'bg_1', fundingSource: 'Rekening Bank BSI', unit: 'Dapur & Konsumsi', category: 'Konsumsi / Dapur', plannedAmount: 10000000, period: 'Desember 2026', notes: 'Alokasi bahan pokok pekan 1–2 (non-kas)', status: 'Aktif' },
+            { id: 'al_2', budgetId: 'bg_3', fundingSource: 'Kas Pendidikan', unit: 'Madrasah / Pendidikan', category: 'Perlengkapan Belajar', plannedAmount: 3500000, period: 'Desember 2026', notes: 'Alokasi buku ajar semester genap', status: 'Aktif' }
+          ],
+          disbursements: [
+            { id: 'ds_1', disbursementNumber: 'PNY-202612-0001', date: d5, allocationId: 'al_1', sourceAccountId: 'acc_bank', unit: 'Dapur & Konsumsi', recipient: 'Ust. Rahmat (Bag. Dapur)', amount: 6000000, method: 'Transfer Bank', status: 'Disalurkan', proofName: '' }
+          ],
+          accountabilities: [
+            {
+              id: 'lpj_1',
+              disbursementId: 'ds_1',
+              picName: 'Ust. Rahmat',
+              amountReceived: 6000000,
+              items: [
+                { id: 'it_1', date: d2, description: 'Beras 200 kg & minyak goreng', amount: 4250000 },
+                { id: 'it_2', date: d0, description: 'Lauk & bumbu dapur pekan 1', amount: 1350000 }
+              ],
+              amountReturned: 0,
+              returnTxId: '',
+              reportDate: d0,
+              status: 'Menunggu Pemeriksaan',
+              notes: 'Menunggu verifikasi nota pasar'
+            }
+          ],
+          correspondence: [
+            { id: 'ltr_1', letterNumber: 'SM-202612-0001', direction: 'Masuk', date: d5, sender: 'Kemenag Kabupaten', recipient: 'Pimpinan Pondok', subject: 'Undangan Rapat Koordinasi Pendidikan', classification: 'Penting', status: 'Diarsipkan', attachmentName: '' },
+            { id: 'ltr_2', letterNumber: 'SK-202612-0001', direction: 'Keluar', date: d2, sender: 'Sekretariat Pondok', recipient: 'Wali Santri', subject: 'Edaran Jadwal Libur Semester', classification: 'Umum', status: 'Terkirim', attachmentName: '' }
+          ],
+          documents: [
+            { id: 'doc_1', title: 'Rekap Syahriah Batch 1', fileName: 'rekap-syahriah.pdf', category: 'Bukti Transfer', date: d15, relatedRef: 'IN-202612-0001', dataUrl: '' }
+          ],
+          tasks: [
+            { id: 'tsk_1', title: 'Rekonsiliasi Kas Operasional Pekan Ini', description: 'Cocokkan fisik uang tunai dengan saldo sistem', priority: 'Tinggi', startDate: d0, dueDate: next3, status: 'Sedang dikerjakan', notes: 'Jadwalkan sore hari' },
+            { id: 'tsk_2', title: 'Periksa LPJ Dapur (PNY-202612-0001)', description: 'Cek kuitansi belanja beras & bumbu', priority: 'Sedang', startDate: d2, dueDate: past1, status: 'Belum dikerjakan', notes: '' },
+            { id: 'tsk_3', title: 'Susun Laporan Bulanan untuk Pimpinan', description: 'Ekspor buku kas & realisasi anggaran', priority: 'Tinggi', startDate: d0, dueDate: next7, status: 'Belum dikerjakan', notes: '' }
+          ],
+          auditLogs: [
+            { id: 'aud_1', timestamp: new Date().toISOString(), action: 'INIT_DEMO', entity: 'System', detail: 'Data contoh awal dimuat (dapat dihapus atau direset di Pengaturan).' }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createSeedData();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.accounts)) return createSeedData();
+          return parsed;
+        } catch (err) {
+          return createSeedData();
+        }
+      }
+
+      let state = loadState();
+      let currentRoute = 'dashboard';
+      let dateFilter = state.settings?.activePeriod || 'bulan';
+      let customDateRange = { start: addDaysISO(-30), end: todayISO() };
+      let searchQueries = { income: '', expense: '', archive: '', letter: '' };
+      let statusFilters = { income: 'all', expense: 'all' };
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (typeof scheduleDriveAutoBackup === 'function') scheduleDriveAutoBackup();
+        } catch (err) {
+          showToast('Penyimpanan lokal penuh — hapus beberapa lampiran foto besar.', 'error');
+        }
+      }
+
+      function addAudit(action, entity, detail) {
+        state.auditLogs.unshift({
+          id: uid('aud'),
+          timestamp: new Date().toISOString(),
+          action,
+          entity,
+          detail
+        });
+        if (state.auditLogs.length > 200) state.auditLogs.length = 200;
+      }
+
+      // === Perhitungan Saldo & Integritas Keuangan (Integer IDR) ===
+      function computeAccountBalance(accountId) {
+        const acc = state.accounts.find(a => a.id === accountId);
+        if (!acc) return 0;
+        let bal = Math.round(Number(acc.openingBalance) || 0);
+        for (const tx of state.transactions) {
+          if (tx.status !== 'posted' || tx.accountId !== accountId) continue;
+          const amt = Math.round(Number(tx.amount) || 0);
+          if (tx.type === 'income') bal += amt;
+          else if (tx.type === 'expense') bal -= amt;
+        }
+        for (const trf of state.transfers) {
+          if (trf.status !== 'posted') continue;
+          const amt = Math.round(Number(trf.amount) || 0);
+          if (trf.fromAccountId === accountId) bal -= amt;
+          if (trf.toAccountId === accountId) bal += amt;
+        }
+        for (const ds of state.disbursements) {
+          if (ds.status === 'Dibatalkan' || ds.sourceAccountId !== accountId) continue;
+          bal -= Math.round(Number(ds.amount) || 0);
+        }
+        return bal;
+      }
+
+      function computeTotalBalance() {
+        return state.accounts.reduce((sum, a) => sum + computeAccountBalance(a.id), 0);
+      }
+
+      function getAccountName(id) {
+        return state.accounts.find(a => a.id === id)?.name || '(Akun tidak ditemukan)';
+      }
+
+      function isInDateFilter(isoDate) {
+        if (!isoDate) return false;
+        const today = todayISO();
+        if (dateFilter === 'hari') return isoDate === today;
+        if (dateFilter === 'minggu') return isoDate >= addDaysISO(-6) && isoDate <= today;
+        if (dateFilter === 'bulan') {
+          const ym = today.slice(0, 7);
+          return isoDate.slice(0, 7) === ym;
+        }
+        if (dateFilter === 'tahun') {
+          return isoDate.slice(0, 4) === today.slice(0, 4);
+        }
+        if (dateFilter === 'kustom') {
+          return isoDate >= customDateRange.start && isoDate <= customDateRange.end;
+        }
+        return true;
+      }
+
+      function computePeriodSummary() {
+        let totalIn = 0;
+        let totalOut = 0;
+        const expenseByCat = {};
+        for (const tx of state.transactions) {
+          if (tx.status !== 'posted' || !isInDateFilter(tx.date)) continue;
+          const amt = Math.round(Number(tx.amount) || 0);
+          if (tx.type === 'income') totalIn += amt;
+          else if (tx.type === 'expense') {
+            totalOut += amt;
+            expenseByCat[tx.category] = (expenseByCat[tx.category] || 0) + amt;
+          }
+        }
+        return { totalIn, totalOut, expenseByCat };
+      }
+
+      function computeBudgetRealization(budget) {
+        let spent = 0;
+        for (const tx of state.transactions) {
+          if (tx.status === 'posted' && tx.type === 'expense' && tx.category === budget.category && tx.unit === budget.unit) {
+            spent += Math.round(Number(tx.amount) || 0);
+          }
+        }
+        for (const ds of state.disbursements) {
+          if (ds.status === 'Dibatalkan') continue;
+          const alloc = state.allocations.find(a => a.id === ds.allocationId);
+          if (alloc && alloc.budgetId === budget.id) {
+            spent += Math.round(Number(ds.amount) || 0);
+          }
+        }
+        const plafon = Math.round(Number(budget.initial) || 0) + Math.round(Number(budget.revision) || 0);
+        const committed = Math.round(Number(budget.committed) || 0);
+        const remaining = plafon - spent - committed;
+        const pct = plafon > 0 ? Math.min(999, Math.round((spent / plafon) * 100)) : 0;
+        return { plafon, spent, committed, remaining, pct };
+      }
+
+      function computeUnDisbursed() {
+        let totalAlloc = 0;
+        let totalDisb = 0;
+        for (const al of state.allocations) {
+          if (al.status !== 'Dibatalkan') totalAlloc += Math.round(Number(al.plannedAmount) || 0);
+        }
+        for (const ds of state.disbursements) {
+          if (ds.status !== 'Dibatalkan') totalDisb += Math.round(Number(ds.amount) || 0);
+        }
+        return Math.max(0, totalAlloc - totalDisb);
+      }
+
+      function computeUnAccounted() {
+        let total = 0;
+        for (const ds of state.disbursements) {
+          if (ds.status === 'Dibatalkan') continue;
+          const lpj = state.accountabilities.find(l => l.disbursementId === ds.id);
+          if (!lpj || (lpj.status !== 'Disetujui' && lpj.status !== 'Selesai')) {
+            total += Math.round(Number(ds.amount) || 0);
+          }
+        }
+        return total;
+      }
+
+      // === UI Helpers ===
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const colors = type === 'error'
+          ? 'bg-danger text-white'
+          : type === 'warning'
+            ? 'bg-amber-600 text-white'
+            : 'bg-navy text-white border-l-4 border-emerald';
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto rounded-xl px-4 py-3 text-xs font-medium shadow-xl flex items-center justify-between gap-3 ${colors}`;
+        el.innerHTML = `<span>${esc(message)}</span>`;
+        container.appendChild(el);
+        setTimeout(() => { el.remove(); }, 3200);
+      }
+
+      function statusBadge(status) {
+        const map = {
+          posted: 'bg-emerald-soft text-emerald-dark border-emerald/25',
+          draft: 'bg-gold-soft text-amber-800 border-gold/40',
+          voided: 'bg-danger-soft text-danger border-danger/25',
+          Aktif: 'bg-emerald-soft text-emerald-dark border-emerald/25',
+          Ditutup: 'bg-slate-200 text-slate-700 border-slate-300',
+          Disalurkan: 'bg-sky-50 text-sky-700 border-sky-200',
+          Dibatalkan: 'bg-danger-soft text-danger border-danger/25',
+          'Belum dilaporkan': 'bg-slate-100 text-slate-700 border-slate-200',
+          'Sedang dilaporkan': 'bg-sky-50 text-sky-700 border-sky-200',
+          'Menunggu Pemeriksaan': 'bg-gold-soft text-amber-800 border-gold/40',
+          'Perlu perbaikan': 'bg-danger-soft text-danger border-danger/25',
+          Disetujui: 'bg-emerald-soft text-emerald-dark border-emerald/25',
+          Selesai: 'bg-emerald-soft text-emerald-dark border-emerald/25',
+          'Belum dikerjakan': 'bg-slate-100 text-slate-700 border-slate-200',
+          'Sedang dikerjakan': 'bg-sky-50 text-sky-700 border-sky-200',
+          Terlambat: 'bg-danger-soft text-danger border-danger/25',
+          Terkirim: 'bg-emerald-soft text-emerald-dark border-emerald/25',
+          Diarsipkan: 'bg-slate-100 text-slate-700 border-slate-200'
+        };
+        const cls = map[status] || 'bg-slate-100 text-slate-700 border-slate-200';
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${cls}">${esc(status)}</span>`;
+      }
+
+      function openModal(title, html) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = html;
+        document.getElementById('modal-overlay').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function closeModal() {
+        document.getElementById('modal-overlay').classList.add('hidden');
+        document.getElementById('modal-body').innerHTML = '';
+      }
+
+      function openConfirm(title, message, onConfirm, requireReason = false) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        const reasonWrap = document.getElementById('confirm-reason-wrap');
+        const reasonInput = document.getElementById('confirm-reason-input');
+        reasonInput.value = '';
+        pendingConfirmRequireReason = requireReason;
+        if (requireReason) reasonWrap.classList.remove('hidden');
+        else reasonWrap.classList.add('hidden');
+        pendingConfirmCallback = onConfirm;
+        document.getElementById('confirm-overlay').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirm-overlay').classList.add('hidden');
+        pendingConfirmCallback = null;
+      }
+
+      function openDrawer() {
+        document.getElementById('mobile-drawer-overlay').classList.remove('hidden');
+        const d = document.getElementById('mobile-drawer');
+        d.classList.remove('hidden');
+        d.classList.add('flex');
+      }
+
+      function closeDrawer() {
+        document.getElementById('mobile-drawer-overlay').classList.add('hidden');
+        const d = document.getElementById('mobile-drawer');
+        d.classList.add('hidden');
+        d.classList.remove('flex');
+      }
+
+      function downloadCSV(filename, headers, rows) {
+        const escapeCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const csv = [headers.map(escapeCell).join(','), ...rows.map(r => r.map(escapeCell).join(','))].join('\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`File ${filename} berhasil diunduh.`);
+      }
+
+      function renderNavigation() {
+        const buildNavHTML = () => MENU_GROUPS.map(g => `
+          <div>
+            <div class="px-3 mb-1.5 text-[10px] font-bold tracking-wider text-slate-400">${esc(g.label)}</div>
+            <div class="space-y-0.5">
+              ${g.items.map(it => `
+                <button type="button" data-nav="${it.id}" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition ${currentRoute === it.id ? 'nav-active' : 'text-slate-300 hover:bg-white/5 hover:text-white'}">
+                  <i data-lucide="${it.icon}" class="w-4 h-4 shrink-0"></i>
+                  <span class="truncate">${esc(it.label)}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+
+        document.getElementById('sidebar-nav').innerHTML = buildNavHTML();
+        document.getElementById('drawer-nav').innerHTML = buildNavHTML();
+        document.getElementById('sidebar-pondok-name').textContent = state.settings.pondokName || 'Keuangan & Administrasi';
+
+        document.querySelectorAll('#mobile-bottom-nav button[data-nav]').forEach(btn => {
+          btn.classList.toggle('mobile-nav-active', btn.dataset.nav === currentRoute);
+        });
+      }
+
+      function navigate(route) {
+        currentRoute = route;
+        closeDrawer();
+        let meta = { label: 'Dashboard', subtitle: '' };
+        for (const g of MENU_GROUPS) {
+          const found = g.items.find(i => i.id === route);
+          if (found) meta = found;
+        }
+        document.getElementById('page-title').textContent = meta.label;
+        document.getElementById('page-subtitle').textContent = meta.subtitle;
+        renderNavigation();
+        renderCurrentView();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      // === Destroy old charts before re-rendering ===
+      function destroyCharts() {
+        if (cashflowChartInstance) { cashflowChartInstance.destroy(); cashflowChartInstance = null; }
+        if (expensePieInstance) { expensePieInstance.destroy(); expensePieInstance = null; }
+      }
+
+      // === VIEW 1: DASHBOARD ===
+      function renderDashboard() {
+        const totalBal = computeTotalBalance();
+        const kasUtamaBal = computeAccountBalance('acc_utama');
+        const bankBal = state.accounts.filter(a => a.type === 'Rekening Bank').reduce((s, a) => s + computeAccountBalance(a.id), 0);
+        const { totalIn, totalOut, expenseByCat } = computePeriodSummary();
+        const unDisbursed = computeUnDisbursed();
+        const unAccounted = computeUnAccounted();
+
+        let totalPlafon = 0;
+        let totalSpentBudget = 0;
+        for (const b of state.budgets) {
+          const r = computeBudgetRealization(b);
+          totalPlafon += r.plafon;
+          totalSpentBudget += r.spent;
+        }
+        const budgetPct = totalPlafon > 0 ? Math.min(100, Math.round((totalSpentBudget / totalPlafon) * 100)) : 0;
+
+        const recentTx = [...state.transactions].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 6);
+        const upcomingTasks = [...state.tasks]
+          .map(t => ({ ...t, displayStatus: (t.status !== 'Selesai' && t.dueDate < todayISO()) ? 'Terlambat' : t.status }))
+          .filter(t => t.displayStatus !== 'Selesai')
+          .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''))
+          .slice(0, 4);
+
+        const filters = [
+          { id: 'hari', label: 'Hari ini' },
+          { id: 'minggu', label: 'Minggu ini' },
+          { id: 'bulan', label: 'Bulan ini' },
+          { id: 'tahun', label: 'Tahun ini' },
+          { id: 'semua', label: 'Semua' },
+          { id: 'kustom', label: 'Rentang Kustom' }
+        ];
+
+        const html = `
+          <div class="space-y-5">
+            <!-- Date Filter Bar -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                ${filters.map(f => `
+                  <button type="button" data-action="set-date-filter" data-filter="${f.id}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition border ${dateFilter === f.id ? 'bg-navy text-white border-navy' : 'bg-surface text-muted border-slate-200 hover:border-navy/40'}">${f.label}</button>
+                `).join('')}
+              </div>
+              ${dateFilter === 'kustom' ? `
+                <div class="flex items-center gap-2 bg-surface border border-slate-200 rounded-xl px-3 py-1.5 text-xs">
+                  <input type="date" id="custom-start" value="${esc(customDateRange.start)}" class="outline-none bg-transparent" />
+                  <span class="text-muted">s/d</span>
+                  <input type="date" id="custom-end" value="${esc(customDateRange.end)}" class="outline-none bg-transparent" />
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Hero + KPI Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-5 rounded-2xl bg-navy text-white p-5 shadow-md flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium text-slate-300">Total Saldo Seluruh Akun</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gold/20 text-gold border border-gold/30">${state.accounts.filter(a => a.isActive).length} Akun Aktif</span>
+                  </div>
+                  <div class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2">${formatIDR(totalBal)}</div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-white/10">
+                  <div>
+                    <div class="text-[11px] text-slate-300">Kas Utama</div>
+                    <div class="text-sm font-bold text-white mt-0.5">${formatIDR(kasUtamaBal)}</div>
+                  </div>
+                  <div>
+                    <div class="text-[11px] text-slate-300">Saldo Rekening</div>
+                    <div class="text-sm font-bold text-gold mt-0.5">${formatIDR(bankBal)}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3">
+                <div class="bg-surface rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                  <div class="flex items-center justify-between text-xs text-muted">
+                    <span>Pemasukan</span>
+                    <span class="p-1.5 rounded-lg bg-emerald-soft text-emerald"><i data-lucide="arrow-down-left" class="w-4 h-4"></i></span>
+                  </div>
+                  <div class="text-base sm:text-lg font-bold text-emerald mt-2">${formatIDR(totalIn)}</div>
+                </div>
+                <div class="bg-surface rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                  <div class="flex items-center justify-between text-xs text-muted">
+                    <span>Pengeluaran</span>
+                    <span class="p-1.5 rounded-lg bg-danger-soft text-danger"><i data-lucide="arrow-up-right" class="w-4 h-4"></i></span>
+                  </div>
+                  <div class="text-base sm:text-lg font-bold text-danger mt-2">${formatIDR(totalOut)}</div>
+                </div>
+                <div class="bg-surface rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                  <div class="flex items-center justify-between text-xs text-muted">
+                    <span>Belum Disalurkan</span>
+                    <span class="p-1.5 rounded-lg bg-gold-soft text-amber-800"><i data-lucide="clock" class="w-4 h-4"></i></span>
+                  </div>
+                  <div class="text-base sm:text-lg font-bold text-navy mt-2">${formatIDR(unDisbursed)}</div>
+                </div>
+                <div class="bg-surface rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                  <div class="flex items-center justify-between text-xs text-muted">
+                    <span>Belum LPJ</span>
+                    <span class="p-1.5 rounded-lg bg-sky-50 text-sky-700"><i data-lucide="clipboard-list" class="w-4 h-4"></i></span>
+                  </div>
+                  <div class="text-base sm:text-lg font-bold text-navy mt-2">${formatIDR(unAccounted)}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Budget Summary Strip -->
+            <div class="bg-surface rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="text-sm font-bold text-navy">Serapan Anggaran vs Plafon</div>
+                <div class="text-xs font-semibold text-muted">${formatIDR(totalSpentBudget)} / ${formatIDR(totalPlafon)} (<span class="text-navy">${budgetPct}%</span>)</div>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full ${budgetPct >= 90 ? 'bg-danger' : budgetPct >= 70 ? 'bg-gold' : 'bg-emerald'}" style="width:${budgetPct}%"></div>
+              </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-7 bg-surface rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-sm font-bold text-navy">Grafik Arus Kas (Posted)</h2>
+                  <span class="text-[11px] text-muted">Transfer antar-akun dikecualikan</span>
+                </div>
+                <div class="relative h-64 sm:h-72">
+                  <canvas id="chart-cashflow"></canvas>
+                </div>
+              </div>
+              <div class="lg:col-span-5 bg-surface rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-sm font-bold text-navy">Pengeluaran per Kategori</h2>
+                </div>
+                <div class="relative h-64 sm:h-72">
+                  ${Object.keys(expenseByCat).length ? '<canvas id="chart-expense-pie"></canvas>' : '<div class="h-full flex items-center justify-center text-xs text-muted">Belum ada pengeluaran posted pada periode ini.</div>'}
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Transactions & Upcoming Tasks -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-7 bg-surface rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-sm font-bold text-navy">Transaksi Terbaru</h2>
+                  <button type="button" data-nav="keuangan" class="text-xs font-semibold text-emerald hover:underline">Lihat semua</button>
+                </div>
+                ${recentTx.length === 0 ? '<div class="py-8 text-center text-xs text-muted">Belum ada transaksi.</div>' : `
+                  <div class="divide-y divide-slate-100">
+                    ${recentTx.map(tx => `
+                      <div class="py-2.5 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-navy">${esc(tx.category)}</span>
+                            ${statusBadge(tx.status)}
+                          </div>
+                          <div class="text-[11px] text-muted truncate mt-0.5">${esc(tx.txNumber)} · ${esc(tx.date)} · ${esc(getAccountName(tx.accountId))}</div>
+                        </div>
+                        <div class="text-right shrink-0">
+                          <div class="text-xs font-bold ${tx.type === 'income' ? 'text-emerald' : 'text-danger'}">${tx.type === 'income' ? '+' : '-'}${formatIDR(tx.amount)}</div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+
+              <div class="lg:col-span-5 bg-surface rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-sm font-bold text-navy">Agenda & Notifikasi</h2>
+                  <button type="button" data-nav="tugas-agenda" class="text-xs font-semibold text-emerald hover:underline">Kelola</button>
+                </div>
+                ${upcomingTasks.length === 0 ? '<div class="py-8 text-center text-xs text-muted">Semua agenda selesai.</div>' : `
+                  <div class="space-y-2.5">
+                    ${upcomingTasks.map(t => `
+                      <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/60 flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="text-xs font-semibold text-navy truncate">${esc(t.title)}</div>
+                          <div class="text-[11px] text-muted mt-0.5">Tenggat: ${esc(t.dueDate)} · Prioritas ${esc(t.priority)}</div>
+                        </div>
+                        ${statusBadge(t.displayStatus)}
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('app-content').innerHTML = html;
+        initDashboardCharts(expenseByCat);
+      }
+
+      function initDashboardCharts(expenseByCat) {
+        if (!window.Chart) return;
+        const cfEl = document.getElementById('chart-cashflow');
+        if (cfEl) {
+          const dateMap = {};
+          for (const tx of state.transactions) {
+            if (tx.status !== 'posted' || !isInDateFilter(tx.date)) continue;
+            if (!dateMap[tx.date]) dateMap[tx.date] = { in: 0, out: 0 };
+            if (tx.type === 'income') dateMap[tx.date].in += tx.amount;
+            else dateMap[tx.date].out += tx.amount;
+          }
+          const labels = Object.keys(dateMap).sort();
+          cashflowChartInstance = new Chart(cfEl, {
+            type: 'bar',
+            data: {
+              labels: labels.length ? labels : ['Belum ada data'],
+              datasets: [
+                {
+                  label: 'Pemasukan',
+                  data: labels.length ? labels.map(l => dateMap[l].in) : [0],
+                  backgroundColor: '#15966A',
+                  borderRadius: 6
+                },
+                {
+                  label: 'Pengeluaran',
+                  data: labels.length ? labels.map(l => dateMap[l].out) : [0],
+                  backgroundColor: '#DC5353',
+                  borderRadius: 6
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                tooltip: {
+                  callbacks: {
+                    label: ctx => `${ctx.dataset.label}: ${formatIDR(ctx.raw)}`
+                  }
+                }
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  ticks: {
+                    font: { size: 10 },
+                    callback: v => v >= 1000000 ? `${(v / 1000000).toFixed(1)} jt` : v
+                  }
+                },
+                x: { ticks: { font: { size: 10 } } }
+              }
+            }
+          });
+        }
+
+        const pieEl = document.getElementById('chart-expense-pie');
+        const pieKeys = Object.keys(expenseByCat);
+        if (pieEl && pieKeys.length) {
+          expensePieInstance = new Chart(pieEl, {
+            type: 'doughnut',
+            data: {
+              labels: pieKeys,
+              datasets: [{
+                data: pieKeys.map(k => expenseByCat[k]),
+                backgroundColor: ['#142B45', '#15966A', '#D8B56D', '#DC5353', '#3B82F6', '#64748B'],
+                borderWidth: 2,
+                borderColor: '#FFFFFF'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '62%',
+              plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+                tooltip: { callbacks: { label: ctx => `${ctx.label}: ${formatIDR(ctx.raw)}` } }
+              }
+            }
+          });
+        }
+      }
+
+      // === VIEW 2: KEUANGAN (RINGKASAN BUKU BESAR) ===
+      function renderKeuangan() {
+        const posted = state.transactions.filter(t => t.status === 'posted').sort((a, b) => b.date.localeCompare(a.date));
+        const totalIn = posted.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+        const totalOut = posted.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+        const html = `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="bg-surface rounded-2xl p-4 border border-slate-200/80"><div class="text-xs text-muted">Total Saldo Aktif</div><div class="text-xl font-bold text-navy mt-1">${formatIDR(computeTotalBalance())}</div></div>
+              <div class="bg-surface rounded-2xl p-4 border border-slate-200/80"><div class="text-xs text-muted">Total Pemasukan Posted</div><div class="text-xl font-bold text-emerald mt-1">${formatIDR(totalIn)}</div></div>
+              <div class="bg-surface rounded-2xl p-4 border border-slate-200/80"><div class="text-xs text-muted">Total Pengeluaran Posted</div><div class="text-xl font-bold text-danger mt-1">${formatIDR(totalOut)}</div></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-nav="pemasukan" class="px-3.5 py-2 rounded-lg bg-emerald text-white text-xs font-semibold">Kelola Pemasukan</button>
+              <button type="button" data-nav="pengeluaran" class="px-3.5 py-2 rounded-lg bg-danger text-white text-xs font-semibold">Kelola Pengeluaran</button>
+              <button type="button" data-nav="kas-rekening" class="px-3.5 py-2 rounded-lg bg-navy text-white text-xs font-semibold">Transfer & Rekening</button>
+            </div>
+            <div class="bg-surface rounded-2xl border border-slate-200/80 overflow-hidden">
+              <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                <h2 class="text-sm font-bold text-navy">Buku Besar Transaksi Posted</h2>
+                <span class="text-xs text-muted">${posted.length} baris</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-50 text-muted border-b border-slate-200">
+                    <tr><th class="px-4 py-2.5">Tanggal</th><th class="px-4 py-2.5">Nomor</th><th class="px-4 py-2.5">Akun</th><th class="px-4 py-2.5">Kategori</th><th class="px-4 py-2.5">Pihak</th><th class="px-4 py-2.5 text-right">Nominal</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${posted.map(t => `
+                      <tr class="hover:bg-slate-50/70">
+                        <td class="px-4 py-2.5 whitespace-nowrap">${esc(t.date)}</td>
+                        <td class="px-4 py-2.5 font-mono text-[11px]">${esc(t.txNumber)}</td>
+                        <td class="px-4 py-2.5">${esc(getAccountName(t.accountId))}</td>
+                        <td class="px-4 py-2.5">${esc(t.category)}</td>
+                        <td class="px-4 py-2.5">${esc(t.counterparty)}</td>
+                        <td class="px-4 py-2.5 text-right font-bold ${t.type === 'income' ? 'text-emerald' : 'text-danger'} whitespace-nowrap">${t.type === 'income' ? '+' : '-'}${formatIDR(t.amount)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('app-content').innerHTML = html;
+      }
+
+      // === VIEW 3 & 4: PEMASUKAN & PENGELUARAN ===
+      function renderTxModule(txType) {
+        const isIn = txType === 'income';
+        const q = (searchQueries[txType] || '').toLowerCase();
+        const stFilter = statusFilters[txType] || 'all';
+        const rows = state.transactions
+          .filter(t => t.type === txType)
+          .filter(t => stFilter === 'all' || t.status === stFilter)
+          .filter(t => !q || `${t.txNumber} ${t.category} ${t.counterparty} ${t.description}`.toLowerCase().includes(q))
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        const totalPosted = rows.filter(r => r.status === 'posted').reduce((s, r) => s + r.amount, 0);
+
+        const html = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-surface p-4 rounded-2xl border border-slate-200/80">
+              <div>
+                <div class="text-xs text-muted">Total ${isIn ? 'Pemasukan' : 'Pengeluaran'} Posted (sesuai filter)</div>
+                <div class="text-xl font-bold ${isIn ? 'text-emerald' : 'text-danger'} mt-0.5">${formatIDR(totalPosted)}</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" data-action="export-tx-csv" data-tx-type="${txType}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-surface text-xs font-semibold text-navy hover:bg-slate-50">
+                  <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
+                </button>
+                <button type="button" data-action="quick-add-tx" data-tx-type="${txType}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg ${isIn ? 'bg-emerald hover:bg-emerald-dark' : 'bg-navy hover:bg-navy-light'} text-white text-xs font-semibold">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Tambah ${isIn ? 'Pemasukan' : 'Pengeluaran'}
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative flex-1 min-w-[200px]">
+                <input type="text" id="tx-search-input" data-tx-type="${txType}" value="${esc(searchQueries[txType] || '')}" placeholder="Cari nomor, kategori, pihak, keterangan..." class="w-full rounded-xl border border-slate-200 bg-surface pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-navy/20" />
+                <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-2.5"></i>
+              </div>
+              <select id="tx-status-select" data-tx-type="${txType}" class="rounded-xl border border-slate-200 bg-surface px-3 py-2 text-xs font-medium">
+                <option value="all" ${stFilter === 'all' ? 'selected' : ''}>Semua Status</option>
+                <option value="draft" ${stFilter === 'draft' ? 'selected' : ''}>Draft</option>
+                <option value="posted" ${stFilter === 'posted' ? 'selected' : ''}>Posted</option>
+                <option value="voided" ${stFilter === 'voided' ? 'selected' : ''}>Dibatalkan (Void)</option>
+              </select>
+            </div>
+
+            ${rows.length === 0 ? `<div class="bg-surface rounded-2xl border border-dashed border-slate-300 p-10 text-center text-xs text-muted">Belum ada transaksi ${isIn ? 'pemasukan' : 'pengeluaran'} sesuai filter.</div>` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${rows.map(tx => `
+                  <div class="bg-surface rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="font-mono text-[11px] font-semibold text-muted">${esc(tx.txNumber)}</span>
+                          ${statusBadge(tx.status)}
+                        </div>
+                        <div class="text-sm font-bold text-navy mt-1">${esc(tx.category)}</div>
+                        <div class="text-xs text-muted mt-0.5">${esc(tx.date)} · ${esc(getAccountName(tx.accountId))} · ${esc(tx.method)}</div>
+                        <div class="text-xs text-ink mt-1">${esc(tx.counterparty || '-')} — ${esc(tx.description || '-')}</div>
+                        ${tx.voidReason ? `<div class="text-[11px] text-danger mt-1">Alasan batal: ${esc(tx.voidReason)}</div>` : ''}
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div class="text-sm font-extrabold ${isIn ? 'text-emerald' : 'text-danger'}">${formatIDR(tx.amount)}</div>
+                        ${tx.proofData ? `<button type="button" data-action="view-proof" data-tx-id="${tx.id}" class="text-[11px] text-sky-700 hover:underline mt-1 inline-flex items-center gap-1"><i data-lucide="paperclip" class="w-3 h-3"></i>Bukti</button>` : ''}
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                      ${tx.status === 'draft' ? `
+                        <button type="button" data-action="edit-tx" data-id="${tx.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 text-navy hover:bg-slate-50">Edit Draft</button>
+                        <button type="button" data-action="post-tx" data-id="${tx.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald text-white hover:bg-emerald-dark">Post Transaksi</button>
+                      ` : ''}
+                      ${tx.status === 'posted' ? `
+                        <button type="button" data-action="void-tx" data-id="${tx.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-gold-soft text-amber-800 hover:bg-amber-100">Batalkan (Void)</button>
+                      ` : ''}
+                      <button type="button" data-action="delete-tx" data-id="${tx.id}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-danger-soft text-danger hover:bg-red-100"><i data-lucide="trash-2" class="w-3 h-3"></i>Hapus</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        `;
+        document.getElementById('app-content').innerHTML = html;
+      }
+
+      // === VIEW 5: KAS & REKENING ===
+      function renderAccounts() {
+        const html = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-sm font-bold text-navy">Total Saldo Semua Akun: <span class="text-emerald">${formatIDR(computeTotalBalance())}</span></div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-action="open-transfer-modal" class="px-3 py-2 rounded-lg bg-gold text-navy text-xs font-bold hover:brightness-95">+ Transfer Antar-Akun</button>
+                <button type="button" data-action="open-recon-modal" class="px-3 py-2 rounded-lg border border-slate-200 bg-surface text-navy text-xs font-semibold hover:bg-slate-50">Rekonsiliasi</button>
+                <button type="button" data-action="open-account-modal" class="px-3 py-2 rounded-lg bg-navy text-white text-xs font-semibold hover:bg-navy-light">+ Akun Baru</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${state.accounts.map(acc => {
+                const bal = computeAccountBalance(acc.id);
+                return `
+                  <div class="bg-surface rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-3 ${acc.isActive ? '' : 'opacity-65'}">
+                    <div>
+                      <div class="flex items-center justify-between">
+                        <span class="font-mono text-[11px] text-muted">${esc(acc.code)} · ${esc(acc.type)}</span>
+                        ${statusBadge(acc.isActive ? 'Aktif' : 'Ditutup')}
+                      </div>
+                      <div class="text-base font-bold text-navy mt-1">${esc(acc.name)}</div>
+                      <div class="text-xl font-extrabold ${bal < 0 ? 'text-danger' : 'text-emerald'} mt-2">${formatIDR(bal)}</div>
+                      <div class="text-[11px] text-muted mt-1">Saldo awal: ${formatIDR(acc.openingBalance)}</div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                      <button type="button" data-action="edit-account" data-id="${acc.id}" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-navy hover:bg-slate-50">Ubah</button>
+                      ${acc.isActive ? `<button type="button" data-action="toggle-account" data-id="${acc.id}" class="px-2.5 py-1 rounded-lg bg-gold-soft text-amber-800 text-[11px] font-semibold">Tutup</button>` : `<button type="button" data-action="toggle-account" data-id="${acc.id}" class="px-2.5 py-1 rounded-lg bg-emerald-soft text-emerald-dark text-[11px] font-semibold">Aktifkan</button>`}
+                      <button type="button" data-action="delete-account" data-id="${acc.id}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-danger-soft text-danger text-[11px] font-semibold"><i data-lucide="trash-2" class="w-3 h-3"></i>Hapus</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="bg-surface rounded-2xl border border-slate-200/80 overflow-hidden">
+              <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                <h2 class="text-sm font-bold text-navy">Riwayat Transfer Antar-Akun</h2>
+                <span class="text-[11px] text-muted">Tidak dihitung sebagai pemasukan/pengeluaran konsolidasi</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-50 text-muted border-b border-slate-200">
+                    <tr><th class="px-4 py-2">Tanggal</th><th class="px-4 py-2">Nomor</th><th class="px-4 py-2">Dari</th><th class="px-4 py-2">Ke</th><th class="px-4 py-2 text-right">Nominal</th><th class="px-4 py-2">Status</th><th class="px-4 py-2">Aksi</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${state.transfers.length === 0 ? '<tr><td colspan="7" class="px-4 py-6 text-center text-muted">Belum ada mutasi antar-akun.</td></tr>' : state.transfers.map(tr => `
+                      <tr>
+                        <td class="px-4 py-2.5">${esc(tr.date)}</td>
+                        <td class="px-4 py-2.5 font-mono text-[11px]">${esc(tr.transferNumber)}</td>
+                        <td class="px-4 py-2.5">${esc(getAccountName(tr.fromAccountId))}</td>
+                        <td class="px-4 py-2.5">${esc(getAccountName(tr.toAccountId))}</td>
+                        <td class="px-4 py-2.5 text-right font-bold text-navy">${formatIDR(tr.amount)}</td>
+                        <td class="px-4 py-2.5">${statusBadge(tr.status)}</td>
+                        <td class="px-4 py-2.5 whitespace-nowrap">${tr.status === 'posted' ? `<button type="button" data-action="void-transfer" data-id="${tr.id}" class="text-[11px] text-amber-700 font-semibold hover:underline mr-2">Void</button>` : ''}<button type="button" data-action="delete-transfer" data-id="${tr.id}" class="text-[11px] text-danger font-semibold hover:underline">Hapus</button></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            ${state.reconciliations.length ? `
+              <div class="bg-surface rounded-2xl border border-slate-200/80 p-4">
+                <h2 class="text-sm font-bold text-navy mb-2">Catatan Rekonsiliasi</h2>
+                <div class="space-y-2">
+                  ${state.reconciliations.map(r => `
+                    <div class="text-xs p-2.5 rounded-lg bg-slate-50 border border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                      <div><b>${esc(getAccountName(r.accountId))}</b> (${esc(r.date)}) — ${esc(r.notes || '-')}</div>
+                      <div class="flex items-center gap-2"><span>Sistem: ${formatIDR(r.systemBalance)} | Fisik: ${formatIDR(r.actualBalance)} | Selisih: <b class="${r.difference === 0 ? 'text-emerald' : 'text-danger'}">${formatIDR(r.difference)}</b></span><button type="button" data-action="delete-recon" data-id="${r.id}" class="text-[11px] text-danger font-semibold hover:underline">Hapus</button></div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+        document.getElementById('app-content').innerHTML = html;
+      }
+
+      // === VIEW 6: ANGGARAN ===
+      function renderBudgets() {
+        const html = `
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <div class="text-xs text-muted">Pantau plafon, revisi, komitmen, realisasi, dan sisa anggaran</div>
+              <button type="button" data-action="open-budget-modal" class="px-3.5 py-2 rounded-lg bg-navy text-white text-xs font-semibold hover:bg-navy-light">+ Anggaran Baru</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${state.budgets.map(b => {
+                const r = computeBudgetRealization(b);
+                return `
+                  <div class="bg-surface rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <span class="text-[11px] font-semibold text-gold">${esc(b.period)}</span>
+                        <div class="text-sm font-bold text-navy">${esc(b.category)}</div>
+                        <div class="text-xs text-muted">Unit: ${esc(b.unit)}</div>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" data-action="edit-budget" data-id="${b.id}" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-navy">Revisi</button>
+                        <button type="button" data-action="delete-budget" data-id="${b.id}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-danger-soft text-danger text-[11px] font-semibold"><i data-lucide="trash-2" class="w-3 h-3"></i>Hapus</button>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl">
+                      <div><span class="text-muted">Plafon Awal:</span><div class="font-semibold">${formatIDR(b.initial)}</div></div>
+                      <div><span class="text-muted">Revisi:</span><div class="font-semibold">${formatIDR(b.revision)}</div></div>
+                      <div><span class="text-muted">Realisasi:</span><div class="font-bold text-danger">${formatIDR(r.spent)}</div></div>
+                      <div><span class="text-muted">Sisa:</span><div class="font-bold ${r.remaining < 0 ? 'text-danger' : 'text-emerald'}">${formatIDR(r.remaining)}</div></div>
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-[11px] mb-1"><span>Penggunaan (${r.pct}%)</span><span>Plafon Akhir: ${formatIDR(r.plafon)}</span></div>
+                      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full ${r.pct >= 90 ? 'bg-danger' : r.pct >= 70 ? 'bg-gold' : 'bg-emerald'}" style="width:${Math.min(100, r.pct)}%"></div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        document.getElementById('app-content').innerHTML = html;
+      }
+
+      // === VIEW 7: ALOKASI DANA ===
+      function renderAllocations() {
+        const html = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2 bg-gold-soft border border-gold/40 px-4 py-3 rounded-xl text-xs text-amber-900">
+              <span><b>Catatan Akuntansi:</b> Alokasi dana adalah rencana pembagian anggaran dan <b>tidak mengurangi saldo kas</b> sampai dilakukan Penyaluran Dana.</span>
+              <button type="button" data-action="open-allocation-modal" class="px-3 py-1.5 rounded-lg bg-navy text-white text-xs font-semibold">+ Buat Alokasi</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${state.allocations.map(al => `
+                <div class="bg-surface rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2">
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <div class="text-sm font-bold text-navy">${esc(al.unit)} — ${esc(al.category)}</div>
+                      <div class="text-xs text-muted">Sumber: ${esc(al.fundingSource)} · Periode: ${esc(al.period)}</div>
+                    </div>
+                    ${statusBadge(al.status)}
+                  </div>
+                  <div class="text-lg font-extrabold text-navy">${formatIDR(al.plannedAmount)}</div>
+                  <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <div class="text-xs text-muted truncate">${esc(al.notes || '-')}</div>
+                    <button type="button" data-action="delete-allocation" data-id="${al.id}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-danger-soft text-danger text-[11px] font-semibold shrink-0"><i data-lucide="trash-2" class="w-3 h-3"></i>Hapus</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        document.getElementById('app-content').innerHTML = html;
+      }
+
+      // === VIEW 8: PENYALURAN DANA ===
+      function renderDisbursements() {
+        const html = `
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <div class="text-xs text-muted">Dana belum disalurkan: <b class="text-navy">${formatIDR(computeUnDisbursed())}</b></div>
+              <button type="button" data-action="open-disbursement-modal" class="px-3.5 py-2 rounded-lg bg-navy text-white text-xs font-semibold">+ Salurkan Dana</button>
+            </div>
+            <div class="space-y-3">
+              ${state.disbursements.map(ds => {
+                const lpj = state.accountabilities.find(l => l.disbursementId === ds.id);
+                return `
+                  <div class="bg-surface rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="font-mono text-[11px] font-semibold text-muted">${esc(ds.disbursementNumber)}</span>
+                        ${statusBadge(ds.status)}
+                        ${lpj ? statusBadge(lpj.status) : statusBadge('Belum dilaporkan')}
+                      </div>
+                      <div class="text-sm font-bold text-navy mt-1">${esc(ds.recipient)} — ${esc(ds.unit)}</div>
+                      <div class="text-xs text-muted">${esc(ds.date)} · Sumber: ${esc(getAccountName(ds.sourceAccountId))} · ${esc(ds.method)}</div>
+                    </div>
+                    <div class="text-right">
+                      <div class="text-base font-extrabold text-navy">${formatIDR(ds.amount)}</div>
+                      <div class="flex items-center justify-end gap-1.5 mt-1">
+                        ${!lpj && ds.status !== 'Dibatalkan' ? `<button type="button" data-action="create-lpj" data-ds-id="${ds.id}" class="px-2.5 py-1 rounded-lg bg-emerald text-white text-[11px] font-semibold">Buat LPJ</button>` : ''}
+                        <button type="button" data-action="delete-disbursement" data-id="${ds.id}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-danger-soft text-danger text-[11px] font-semibold"><i data-lucide="trash-2" class="w-3 h-3"></i>Hapus</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        document.getElementById('app-content').innerHTML = html;
+      }
+
+      // === VIEW 9: PERTANGGUNGJAWABAN (LPJ) ===
+      function renderAccountability() {
+        const html = `
+          <div class="space-y-4">
+            <div class="text-xs text-muted">Sisa dana dihitung otomatis: <b>Dana Diterima - Total Penggunaan Aktual</b>. Pengembalian sisa dicatat sebagai <b>Pemasukan</b> pada akun kas penerima.</div>
+            ${state.accountabilities.length === 0 ? '<div class="bg-surface rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs text-muted">Belum ada laporan pertanggungjawaban. Buat LPJ dari menu Penyaluran Dana.</div>' : state.accountabilities.map(lpj => {
+              const ds = state.disbursements.find(d => d.id === lpj.disbursementId);
+              const spent = lpj.items.reduce((s, it) => s + Math.round(Number(it.amount) || 0), 0);
+              const sisa = Math.round(Number(lpj.amountReceived) || 0) - spent;
+              return `
+                <div class="bg-surface rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="font-mono text-xs text-muted">${esc(ds?.disbursementNumber || lpj.disbursementId)}</span>
+                        ${statusBadge(lpj.status)}
+                      </div>
+                      <div class="text-sm font-bold text-navy mt-1">PIC: ${esc(lpj.picName)} · Tgl Lapor: ${esc(lpj.reportDate)}</div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      <button type="button" data-action="add-lpj-item" data-id="${lpj.id}" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-navy">+ Item Belanja</button>
+                      ${sisa > 0 && lpj.amountReturned < sisa ? `<button type="button" data-action="return-lpj-sisa" data-id="${lpj.id}" data-sisa="${sisa - lpj.amountReturned}" class="px-2.5 py-1 rounded-lg bg-gold text-navy text-[11px] font-bold">Kembalikan Sisa</button>` : ''}
+                      <button type="button" data-action="update-lpj-status" data-id="${lpj.id}" class="px-2.5 py-1 rounded-lg bg-emerald text-white text-[11px] font-semibold">Ubah Status</button>
+                      <button type="button" data-action="delete-lpj" data-id="${lpj.id}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-danger-soft text-danger text-[11px] font-semibold"><i data-lucide="trash-2" class="w-3 h-3"></i>Hapus</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-slate-50 p-3 rounded-xl">
+                    <div><span class="text-muted">Dana Diterima</span><div class="font-bold">${formatIDR(lpj.amountReceived)}</div></div>
+                    <div><span class="text-muted">Total Realisasi</span><div class="font-bold text-danger">${formatIDR(spent)}</div></div>
+                    <div><span class="text-muted">Sisa Dana</span><div class="font-bold ${sisa < 0 ? 'text-danger' : 'text-emerald'}">${formatIDR(sisa)}</div></div>
+                    <div><span class="text-muted">Dikembalikan</span><div class="font-bold text-navy">${formatIDR(lpj.amountReturned)}</div></div>
+                  </div>
+                  <div class="divide-y divide-slate-100 text-xs">
+                    ${lpj.items.map(it => `<div class="py-1.5 flex items-center justify-between gap-2"><span>${esc(it.date)} — ${esc(it.description)}</span><div class="flex items-center gap-2 shrink-0"><b class="text-ink">${formatIDR(it.amount)}</b><button type="button" data-action="delete-lpj-item" data-lpj-id="${lpj.id}" data-item-id="${it.id}" class="text-[11px] text-danger hover:underline">Hapus</button></div></div>`).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+        document.getElementById('app-content').innerHTML = html;
+      }
+
+      // === VIEW 10: ADMINISTRASI (SURAT) ===
+      function renderAdministration() {
+        const q = (searchQueries.letter || '').toLowerCase();
+        const rows = state.correspondence.filter(l => !q || `${l.letterNumber} ${l.subject} ${l.sender} ${l.recipient}`.toLowerCase().includes(q));
+        const html = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap gap-2 justify-between items-center">
+              <input type="text" id="letter-search-input" value="${esc(searchQueries.letter || '')}" placeholder="Cari nomor surat, perihal, pengirim..." class="flex-1 min-w-[200px] rounded-xl border border-slate-200 bg-surface px-3 py-2 text-xs" />
+              <button type="button" data-action="open-letter-modal" class="px-3.5 py-2 rounded-lg bg-navy text-white text-xs font-semibold">+ Catat Surat</button>
+            </div>
+            <div class="space-y-2.5">
+              ${rows.map(l => `
+                <div class="bg-surface rounded-2xl p-4 border border-slate-200/80 flex flex-wrap justify-between items-center gap-3">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-[11px] font-semibold text-muted">${esc(l.letterNumber)}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${l.direction === 'Masuk' ? 'bg-sky-50 text-sky-700' : 'bg-gold-soft text-amber-800'}">Surat ${esc(l.direction)}</span>
+                      ${statusBadge(l.status)}
+                    </div>
+                    <div class="text-sm font-bold text-navy mt-1">${esc(l.subject)}</div>
+                    <div class="text-xs text-muted">${esc(l.date)} · ${esc(l.sender)} → ${esc(l.recipient)} (${esc(l.classification)})</div>
+                  </div>
+                  <button type="button" data-action="delete-letter" data-id="${l.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-danger-soft text-danger text-[11px] font-semibold shrink-0"><i data-lucide="trash-2" class="w-3 h-3"></i>Hapus</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        document.getElementById('app-content').innerHTML = html;
+      }
+
+      // === VIEW 11: ARSIP DOKUMEN ===
+      function renderArchive() {
+        const q = (searchQueries.archive || '').toLowerCase();
+        const combined = [
+          ...state.documents,
+          ...state.transactions.filter(t => t.proofName).map(t => ({
+            id: `txdoc_${t.id}`, title: `Bukti ${t.category}`, fileName: t.proofName, category: t.type === 'income' ? 'Bukti Pemasukan' : 'Bukti Pengeluaran', date: t.date, relatedRef: t.txNumber, dataUrl: t.proofData
+          }))
+        ].filter(d => !q || `${d.title} ${d.fileName} ${d.category} ${d.relatedRef}`.toLowerCase().includes(q));
+
+        const html = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap gap-2 justify-between items-center">
+              <input type="text" id="archive-search-input" value="${esc(searchQueries.archive || '')}" placeholder="Cari dokumen, kategori, transaksi terkait..." class="flex-1 min-w-[200px] rounded-xl border border-slate-200 bg-surface px-3 py-2 text-xs" />
+              <button type="button" data-action="open-doc-modal" class="px-3.5 py-2 rounded-lg bg-navy text-white text-xs font-semibold">+ Arsipkan Dokumen</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${combined.map(d => `
+                <div class="bg-surface rounded-2xl p-4 border border-slate-200/80 space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="p-2 rounded-xl bg-slate-100 text-navy"><i data-lucide="file-text" class="w-5 h-5"></i></span>
+                    <span class="text-[11px] font-semibold text-muted">${esc(d.date)}</span>
+                  </div>
+                  <div class="text-sm font-bold text-navy">${esc(d.title)}</div>
+                  <div class="text-xs text-muted truncate">${esc(d.fileName)} · ${esc(d.category)}</div>
+                  <div class="text-[11px] font-mono text-emerald">Ref: ${esc(d.relatedRef || '-')}</div>
+                  <div class="flex items-center justify-between gap-2 pt-1">
+                    ${d.dataUrl ? `<button type="button" data-action="view-doc-preview" data-title="${esc(d.title)}" data-url="${d.dataUrl}" class="text-xs font-semibold text-sky-700 hover:underline">Lihat Pratinjau</button>` : '<span></span>'}
+                    ${!String(d.id).startsWith('txdoc_') ? `<button type="button" data-action="delete-doc" data-id="${d.id}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-danger-soft text-danger text-[11px] font-semibold"><i data-lucide="trash-2" class="w-3 h-3"></i>Hapus</button>` : `<span class="text-[10px] text-muted">Dari transaksi</span>`}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        document.getElementById('app-content').innerHTML = html;
+      }
+
+      // === VIEW 12: TUGAS & AGENDA ===
+      function renderTasks() {
+        const list = state.tasks.map(t => ({
+          ...t,
+          displayStatus: (t.status !== 'Selesai' && t.dueDate < todayISO()) ? 'Terlambat' : t.status
+        })).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+        const html = `
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <div class="text-xs text-muted">${list.filter(t => t.displayStatus !== 'Selesai').length} tugas aktif</div>
+              <button type="button" data-action="open-task-modal" class="px-3.5 py-2 rounded-lg bg-navy text-white text-xs font-semibold">+ Tugas Baru</button>
+            </div>
+            <div class="space-y-2.5">
+              ${list.map(t => `
+                <div class="bg-surface rounded-2xl p-4 border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-sm font-bold text-navy ${t.status === 'Selesai' ? 'line-through opacity-60' : ''}">${esc(t.title)}</span>
+                      ${statusBadge(t.displayStatus)}
+                      <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-muted">Prioritas ${esc(t.priority)}</span>
+                    </div>
+                    <div class="text-xs text-muted mt-1">${esc(t.description || '-')} · Tenggat: <b>${esc(t.dueDate)}</b></div>
+                  </div>
+                  <div class="flex gap-2">
+                    ${t.status !== 'Selesai' ? `<button type="button" data-action="complete-task" data-id="${t.id}" class="px-2.5 py-1 rounded-lg bg-emerald text-white text-[11px] font-semibold">Selesai</button>` : ''}
+                    <button type="button" data-action="delete-task" data-id="${t.id}" class="px-2.5 py-1 rounded-lg bg-danger-soft text-danger text-[11px] font-semibold">Hapus</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        document.getElementById('app-content').innerHTML = html;
+      }
+
+      // === VIEW 13: LAPORAN ===
+      function renderReports() {
+        const posted = state.transactions.filter(t => t.status === 'posted' && isInDateFilter(t.date));
+        const totalIn = posted.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+        const totalOut = posted.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+        const html = `
+          <div class="space-y-4">
+            <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-surface p-4 rounded-2xl border border-slate-200/80">
+              <div class="flex flex-wrap gap-1.5">
+                ${['hari', 'minggu', 'bulan', 'tahun', 'semua'].map(f => `
+                  <button type="button" data-action="set-date-filter" data-filter="${f}" class="px-3 py-1.5 rounded-full text-xs font-semibold border ${dateFilter === f ? 'bg-navy text-white border-navy' : 'bg-surface text-muted border-slate-200'}">${f.toUpperCase()}</button>
+                `).join('')}
+              </div>
+              <div class="flex gap-2">
+                <button type="button" data-action="export-report-csv" class="px-3 py-2 rounded-lg bg-emerald text-white text-xs font-semibold">Ekspor Excel/CSV</button>
+                <button type="button" data-action="print-report" class="px-3 py-2 rounded-lg bg-navy text-white text-xs font-semibold">Cetak / Simpan PDF</button>
+              </div>
+            </div>
+
+            <div class="bg-surface print-card rounded-2xl p-5 border border-slate-200/80 space-y-4">
+              <div class="border-b border-slate-200 pb-3">
+                <h2 class="text-base font-extrabold text-navy">LAPORAN KEUANGAN — ${esc(state.settings.pondokName)}</h2>
+                <p class="text-xs text-muted">Periode filter: ${dateFilter.toUpperCase()} · Dicetak: ${todayISO()}</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="p-3 rounded-xl bg-slate-50"><div class="text-muted">Total Pemasukan</div><div class="text-lg font-bold text-emerald">${formatIDR(totalIn)}</div></div>
+                <div class="p-3 rounded-xl bg-slate-50"><div class="text-muted">Total Pengeluaran</div><div class="text-lg font-bold text-danger">${formatIDR(totalOut)}</div></div>
+                <div class="p-3 rounded-xl bg-slate-50"><div class="text-muted">Surplus / Defisit Bersih</div><div class="text-lg font-bold text-navy">${formatIDR(totalIn - totalOut)}</div></div>
+              </div>
+              ${(() => {
+                const byUnit = {};
+                posted.filter(t => t.type === 'expense').forEach(t => {
+                  const u = t.unit || 'Tanpa Bagian';
+                  byUnit[u] = (byUnit[u] || 0) + t.amount;
+                });
+                const uKeys = Object.keys(byUnit).sort((a, b) => byUnit[b] - byUnit[a]);
+                if (!uKeys.length) return '';
+                return `
+                  <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                    <div class="text-xs font-bold text-navy mb-2">Rekap Pengeluaran per Unit / Bagian</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                      ${uKeys.map(u => `<div class="bg-white rounded-lg px-3 py-2 border border-slate-200 flex items-center justify-between text-xs"><span class="font-medium text-ink truncate">${esc(u)}</span><b class="text-danger shrink-0 ml-2">${formatIDR(byUnit[u])}</b></div>`).join('')}
+                    </div>
+                  </div>
+                `;
+              })()}
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead><tr class="bg-navy text-white"><th class="p-2.5">Tanggal</th><th class="p-2.5">Nomor</th><th class="p-2.5">Jenis</th><th class="p-2.5">Kategori</th><th class="p-2.5">Akun</th><th class="p-2.5 text-right">Nominal</th></tr></thead>
+                  <tbody class="divide-y divide-slate-200">
+                    ${posted.map(t => `
+                      <tr>
+                        <td class="p-2">${esc(t.date)}</td>
+                        <td class="p-2 font-mono text-[11px]">${esc(t.txNumber)}</td>
+                        <td class="p-2">${t.type === 'income' ? 'Masuk' : 'Keluar'}</td>
+                        <td class="p-2">${esc(t.category)}</td>
+                        <td class="p-2">${esc(getAccountName(t.accountId))}</td>
+                        <td class="p-2 text-right font-bold">${formatIDR(t.amount)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('app-content').innerHTML = html;
+      }
+
+      // === VIEW 14: PENGATURAN & AUDIT TRAIL ===
+      function renderSettings() {
+        const html = `
+          <div class="space-y-4">
+            <div class="bg-surface rounded-2xl p-5 border border-slate-200/80 space-y-4">
+              <h2 class="text-sm font-bold text-navy">Profil & Kebijakan Keuangan</h2>
+              <form id="settings-form" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-ink mb-1">Nama Pondok Pesantren</label>
+                  <input type="text" id="setting-pondok-name" value="${esc(state.settings.pondokName)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <label class="flex items-center gap-2.5 text-xs text-ink cursor-pointer">
+                  <input type="checkbox" id="setting-allow-negative" ${state.settings.allowNegativeBalance ? 'checked' : ''} class="rounded border-slate-300" />
+                  <span>Izinkan pengeluaran melebihi saldo akun tersedia (override kebijakan)</span>
+                </label>
+                <button type="submit" class="px-4 py-2 rounded-lg bg-navy text-white text-xs font-semibold">Simpan Pengaturan</button>
+              </form>
+            </div>
+
+            <div class="bg-surface rounded-2xl p-5 border border-slate-200/80 space-y-4">
+              <h2 class="text-sm font-bold text-navy">Kelola Unit / Bagian & Kategori (Kustomisasi)</h2>
+              <p class="text-xs text-muted">Tambahkan atau hapus bagian pondok (contoh: Dapur Putra, Dapur Putri, Dapur Pengurus) serta kategori pemasukan dan pengeluaran.</p>
+
+              <div class="space-y-2">
+                <div class="text-xs font-bold text-ink">Unit / Bagian (${state.units.length})</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${state.units.map((u, idx) => `
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-ink text-xs font-medium border border-slate-200">
+                      ${esc(u)}
+                      <button type="button" data-action="delete-unit" data-idx="${idx}" class="text-danger hover:text-red-700 font-bold leading-none" title="Hapus unit">&times;</button>
+                    </span>
+                  `).join('')}
+                </div>
+                <form id="add-unit-form" class="flex gap-2">
+                  <input name="name" required placeholder="Tambah unit baru (mis: Dapur Putra)" class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs" />
+                  <button type="submit" class="px-3 py-1.5 rounded-lg bg-navy text-white text-xs font-semibold">Tambah</button>
+                </form>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                <div class="space-y-2">
+                  <div class="text-xs font-bold text-emerald">Kategori Pemasukan (${state.categories.income.length})</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${state.categories.income.map((c, idx) => `
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-soft text-emerald-dark text-xs font-medium">
+                        ${esc(c)}
+                        <button type="button" data-action="delete-cat" data-type="income" data-idx="${idx}" class="text-danger hover:text-red-700 font-bold leading-none" title="Hapus kategori">&times;</button>
+                      </span>
+                    `).join('')}
+                  </div>
+                  <form id="add-income-cat-form" class="flex gap-2">
+                    <input name="name" required placeholder="Kategori pemasukan baru" class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs" />
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald text-white text-xs font-semibold">Tambah</button>
+                  </form>
+                </div>
+
+                <div class="space-y-2">
+                  <div class="text-xs font-bold text-danger">Kategori Pengeluaran (${state.categories.expense.length})</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${state.categories.expense.map((c, idx) => `
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-danger-soft text-danger text-xs font-medium">
+                        ${esc(c)}
+                        <button type="button" data-action="delete-cat" data-type="expense" data-idx="${idx}" class="text-danger hover:text-red-700 font-bold leading-none" title="Hapus kategori">&times;</button>
+                      </span>
+                    `).join('')}
+                  </div>
+                  <form id="add-expense-cat-form" class="flex gap-2">
+                    <input name="name" required placeholder="Kategori belanja/pengeluaran baru" class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs" />
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-navy text-white text-xs font-semibold">Tambah</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-surface rounded-2xl p-5 border border-slate-200/80 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm font-bold text-navy">Backup Otomatis Google Drive (Per Akun Pengguna)</h2>
+                <span id="gdrive-status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border bg-slate-100 text-slate-700 border-slate-200">${window.gdriveState?.connected ? 'Terhubung' : 'Belum Terhubung'}</span>
+              </div>
+              <p class="text-xs text-muted">Setiap pengguna dapat menghubungkan akun Google masing-masing agar file <code>pondok-admin-pro-backup.json</code> tersimpan otomatis di Google Drive pribadi (menggunakan izin minimal <code>drive.file</code>).</p>
+              <div class="space-y-2">
+                <label class="block text-xs font-semibold text-ink">Google OAuth Client ID (Web Application)</label>
+                <input type="text" id="gdrive-client-id-input" value="${esc(state.settings.googleClientId || '')}" placeholder="Contoh: 1234567890-xxxx.apps.googleusercontent.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono" />
+              </div>
+              <label class="flex items-center gap-2 text-xs text-ink cursor-pointer">
+                <input type="checkbox" id="gdrive-auto-sync" ${state.settings.googleAutoSync !== false ? 'checked' : ''} class="rounded border-slate-300" />
+                <span>Auto-backup otomatis 30 detik setelah ada perubahan data (saat sesi Drive aktif)</span>
+              </label>
+              <div id="gdrive-last-sync" class="text-[11px] text-muted">${state.settings.lastDriveSync ? 'Backup Drive terakhir: ' + esc(state.settings.lastDriveSync) : 'Belum pernah backup ke Google Drive.'}</div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" data-action="gdrive-connect" class="px-3.5 py-2 rounded-lg bg-navy text-white text-xs font-semibold">Hubungkan Google Drive</button>
+                <button type="button" data-action="gdrive-backup-now" class="px-3.5 py-2 rounded-lg bg-emerald text-white text-xs font-semibold">Backup ke Drive Sekarang</button>
+                <button type="button" data-action="gdrive-restore-now" class="px-3.5 py-2 rounded-lg border border-navy text-navy text-xs font-semibold">Pulihkan dari Drive</button>
+              </div>
+            </div>
+
+            <div class="bg-surface rounded-2xl p-5 border border-slate-200/80 space-y-3">
+              <h2 class="text-sm font-bold text-navy">Backup, Restore & Data</h2>
+              <p class="text-xs text-muted">Data saat ini tersimpan lokal di browser perangkat Anda (belum terhubung ke server privat/Supabase). Ekspor JSON secara rutin untuk cadangan aman.</p>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-action="backup-json" class="px-3.5 py-2 rounded-lg bg-emerald text-white text-xs font-semibold">Backup Data (JSON)</button>
+                <label class="px-3.5 py-2 rounded-lg border border-slate-300 text-navy text-xs font-semibold cursor-pointer hover:bg-slate-50">
+                  Restore JSON
+                  <input type="file" id="restore-json-input" accept="application/json" class="hidden" />
+                </label>
+                <button type="button" data-action="reset-demo-data" class="px-3.5 py-2 rounded-lg bg-gold text-navy text-xs font-bold hover:brightness-95">Tambahkan Ulang Contoh Awal</button>
+              </div>
+            </div>
+
+            <div class="bg-surface rounded-2xl p-5 border border-slate-200/80">
+              <h2 class="text-sm font-bold text-navy mb-3">Audit Trail Aktivitas Terakhir</h2>
+              <div class="max-h-72 overflow-y-auto divide-y divide-slate-100 text-xs">
+                ${state.auditLogs.map(log => `
+                  <div class="py-2 flex flex-wrap justify-between gap-2">
+                    <div><span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-navy font-bold">${esc(log.action)}</span> <span class="text-ink ml-1">${esc(log.detail)}</span></div>
+                    <span class="text-[10px] text-muted">${esc(log.timestamp.slice(0, 19).replace('T', ' '))}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('app-content').innerHTML = html;
+      }
+
+      function renderCurrentView() {
+        destroyCharts();
+        switch (currentRoute) {
+          case 'dashboard': renderDashboard(); break;
+          case 'keuangan': renderKeuangan(); break;
+          case 'pemasukan': renderTxModule('income'); break;
+          case 'pengeluaran': renderTxModule('expense'); break;
+          case 'kas-rekening': renderAccounts(); break;
+          case 'anggaran': renderBudgets(); break;
+          case 'alokasi': renderAllocations(); break;
+          case 'penyaluran': renderDisbursements(); break;
+          case 'pertanggungjawaban': renderAccountability(); break;
+          case 'administrasi': renderAdministration(); break;
+          case 'arsip': renderArchive(); break;
+          case 'tugas-agenda': renderTasks(); break;
+          case 'laporan': renderReports(); break;
+          case 'pengaturan': renderSettings(); break;
+          default: renderDashboard();
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // === Modals ===
+      function openTxModal(txType, editId = null) {
+        const existing = editId ? state.transactions.find(t => t.id === editId) : null;
+        const type = existing ? existing.type : txType;
+        const isIn = type === 'income';
+        const cats = state.categories[type] || [];
+        const activeAccs = state.accounts.filter(a => a.isActive);
+
+        openModal(`${existing ? 'Edit Draft' : 'Tambah'} ${isIn ? 'Pemasukan' : 'Pengeluaran'}`, `
+          <form id="tx-form" class="space-y-3" data-edit-id="${esc(editId || '')}" data-tx-type="${type}">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Tanggal</label>
+                <input type="date" name="date" required value="${esc(existing?.date || todayISO())}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Nominal (Rp)</label>
+                <input type="text" name="amount" required value="${existing ? existing.amount : ''}" placeholder="Contoh: 1500000" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Akun Kas / Rekening</label>
+                <select name="accountId" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs">
+                  ${activeAccs.map(a => `<option value="${a.id}" ${existing?.accountId === a.id ? 'selected' : ''}>${esc(a.name)} (${formatIDR(computeAccountBalance(a.id))})</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Kategori</label>
+                <select name="category" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs">
+                  ${cats.map(c => `<option value="${esc(c)}" ${existing?.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Unit / Bagian</label>
+                <select name="unit" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs">
+                  ${state.units.map(u => `<option value="${esc(u)}" ${existing?.unit === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Metode</label>
+                <select name="method" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs">
+                  ${['Tunai', 'Transfer Bank', 'QRIS', 'Cek / Giro'].map(m => `<option value="${m}" ${existing?.method === m ? 'selected' : ''}>${m}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">${isIn ? 'Sumber / Nama Pembayar' : 'Penerima'}</label>
+              <input type="text" name="counterparty" required value="${esc(existing?.counterparty || '')}" placeholder="Nama pihak terkait" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Keterangan</label>
+              <textarea name="description" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">${esc(existing?.description || '')}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Upload Bukti (Kamera / Galeri Android)</label>
+              <input type="file" name="proof" accept="image/*" capture="environment" class="w-full text-xs text-muted" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="submit" data-mode="draft" class="px-3.5 py-2 rounded-lg border border-navy text-navy text-xs font-semibold">Simpan Draft</button>
+              <button type="submit" data-mode="posted" class="px-4 py-2 rounded-lg ${isIn ? 'bg-emerald' : 'bg-navy'} text-white text-xs font-semibold">Post Transaksi</button>
+            </div>
+          </form>
+        `);
+      }
+
+      // === Event Delegation ===
+      document.addEventListener('click', (e) => {
+        const navBtn = e.target.closest('[data-nav]');
+        if (navBtn) {
+          navigate(navBtn.dataset.nav);
+          return;
+        }
+        const actEl = e.target.closest('[data-action]');
+        if (!actEl) return;
+        const action = actEl.dataset.action;
+
+        if (action === 'open-drawer') openDrawer();
+        else if (action === 'close-drawer') closeDrawer();
+        else if (action === 'close-modal') closeModal();
+        else if (action === 'set-date-filter') {
+          dateFilter = actEl.dataset.filter;
+          state.settings.activePeriod = dateFilter;
+          saveState();
+          renderCurrentView();
+        } else if (action === 'quick-add-tx') {
+          openTxModal(actEl.dataset.txType);
+        } else if (action === 'edit-tx') {
+          openTxModal('income', actEl.dataset.id);
+        } else if (action === 'post-tx') {
+          const tx = state.transactions.find(t => t.id === actEl.dataset.id);
+          if (!tx) return;
+          if (tx.type === 'expense' && !state.settings.allowNegativeBalance) {
+            const avail = computeAccountBalance(tx.accountId);
+            if (tx.amount > avail) {
+              showToast(`Saldo ${getAccountName(tx.accountId)} tidak cukup (${formatIDR(avail)}).`, 'error');
+              return;
+            }
+          }
+          tx.status = 'posted';
+          addAudit('POST_TX', 'Transaction', `Posting ${tx.txNumber} (${formatIDR(tx.amount)})`);
+          saveState();
+          showToast(`Transaksi ${tx.txNumber} berhasil diposting.`);
+          renderCurrentView();
+        } else if (action === 'void-tx') {
+          const tx = state.transactions.find(t => t.id === actEl.dataset.id);
+          if (!tx) return;
+          openConfirm('Batalkan (Void) Transaksi', `Transaksi ${tx.txNumber} tidak akan dihapus permanen dan tetap tercatat di riwayat.`, (reason) => {
+            tx.status = 'voided';
+            tx.voidReason = reason;
+            addAudit('VOID_TX', 'Transaction', `Void ${tx.txNumber}: ${reason}`);
+            saveState();
+            showToast(`Transaksi ${tx.txNumber} dibatalkan.`);
+            renderCurrentView();
+          }, true);
+        } else if (action === 'view-proof') {
+          const tx = state.transactions.find(t => t.id === actEl.dataset.txId);
+          if (tx?.proofData) {
+            openModal(`Bukti ${tx.txNumber}`, `<img src="${tx.proofData}" alt="Bukti transaksi" class="max-w-full h-auto rounded-xl border border-slate-200 mx-auto" />`);
+          }
+        } else if (action === 'view-doc-preview') {
+          openModal(actEl.dataset.title || 'Dokumen', `<img src="${actEl.dataset.url}" alt="Dokumen" class="max-w-full h-auto rounded-xl border border-slate-200 mx-auto" />`);
+        } else if (action === 'export-tx-csv') {
+          const t = actEl.dataset.txType;
+          const rows = state.transactions.filter(x => x.type === t).map(x => [x.date, x.txNumber, x.status, getAccountName(x.accountId), x.category, x.counterparty, x.amount, x.description]);
+          downloadCSV(`pondok-${t}-${todayISO()}.csv`, ['Tanggal', 'Nomor', 'Status', 'Akun', 'Kategori', 'Pihak', 'Nominal', 'Keterangan'], rows);
+        } else if (action === 'export-report-csv') {
+          const rows = state.transactions.filter(t => t.status === 'posted' && isInDateFilter(t.date)).map(t => [t.date, t.txNumber, t.type, getAccountName(t.accountId), t.category, t.amount, t.description]);
+          downloadCSV(`laporan-keuangan-${dateFilter}-${todayISO()}.csv`, ['Tanggal', 'Nomor', 'Jenis', 'Akun', 'Kategori', 'Nominal', 'Keterangan'], rows);
+        } else if (action === 'print-report') {
+          window.print();
+        } else if (action === 'open-account-modal' || action === 'edit-account') {
+          const acc = action === 'edit-account' ? state.accounts.find(a => a.id === actEl.dataset.id) : null;
+          openModal(acc ? 'Ubah Akun Kas / Rekening' : 'Akun Baru', `
+            <form id="account-form" data-edit-id="${esc(acc?.id || '')}" class="space-y-3">
+              <div><label class="block text-xs font-semibold mb-1">Nama Akun</label><input name="name" required value="${esc(acc?.name || '')}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="block text-xs font-semibold mb-1">Kode</label><input name="code" required value="${esc(acc?.code || 'KAS-0' + (state.accounts.length + 1))}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+                <div><label class="block text-xs font-semibold mb-1">Jenis</label><select name="type" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs"><option ${acc?.type === 'Kas Tunai' ? 'selected' : ''}>Kas Tunai</option><option ${acc?.type === 'Rekening Bank' ? 'selected' : ''}>Rekening Bank</option><option ${acc?.type === 'Kas Khusus' ? 'selected' : ''}>Kas Khusus</option></select></div>
+              </div>
+              <div><label class="block text-xs font-semibold mb-1">Saldo Awal (Rp)</label><input name="openingBalance" value="${acc ? acc.openingBalance : 0}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-lg bg-navy text-white text-xs font-semibold">Simpan</button></div>
+            </form>
+          `);
+        } else if (action === 'toggle-account') {
+          const acc = state.accounts.find(a => a.id === actEl.dataset.id);
+          if (!acc) return;
+          acc.isActive = !acc.isActive;
+          addAudit(acc.isActive ? 'REOPEN_ACC' : 'CLOSE_ACC', 'Account', `${acc.name} (${acc.code})`);
+          saveState();
+          showToast(`Status akun ${acc.name} diperbarui.`);
+          renderCurrentView();
+        } else if (action === 'open-transfer-modal') {
+          const activeAccs = state.accounts.filter(a => a.isActive);
+          openModal('Transfer Antar-Akun (Seimbang)', `
+            <form id="transfer-form" class="space-y-3">
+              <div><label class="block text-xs font-semibold mb-1">Tanggal</label><input type="date" name="date" required value="${todayISO()}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="block text-xs font-semibold mb-1">Dari Akun</label><select name="fromAccountId" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs">${activeAccs.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
+                <div><label class="block text-xs font-semibold mb-1">Ke Akun</label><select name="toAccountId" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs">${activeAccs.map((a, idx) => `<option value="${a.id}" ${idx === 1 ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>
+              </div>
+              <div><label class="block text-xs font-semibold mb-1">Nominal (Rp)</label><input name="amount" required placeholder="Contoh: 1000000" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold" /></div>
+              <div><label class="block text-xs font-semibold mb-1">Keterangan</label><input name="description" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="Tarik tunai / setor bank" /></div>
+              <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-lg bg-navy text-white text-xs font-semibold">Post Transfer</button></div>
+            </form>
+          `);
+        } else if (action === 'void-transfer') {
+          const tr = state.transfers.find(x => x.id === actEl.dataset.id);
+          if (!tr) return;
+          openConfirm('Batalkan Transfer', `Batalkan mutasi ${tr.transferNumber}?`, (reason) => {
+            tr.status = 'voided';
+            tr.voidReason = reason;
+            addAudit('VOID_TRANSFER', 'Transfer', `${tr.transferNumber}: ${reason}`);
+            saveState();
+            showToast(`Transfer ${tr.transferNumber} dibatalkan.`);
+            renderCurrentView();
+          }, true);
+        } else if (action === 'open-recon-modal') {
+          const activeAccs = state.accounts.filter(a => a.isActive);
+          openModal('Rekonsiliasi Saldo Fisik / Rekening', `
+            <form id="recon-form" class="space-y-3">
+              <div><label class="block text-xs font-semibold mb-1">Akun</label><select name="accountId" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs">${activeAccs.map(a => `<option value="${a.id}">${esc(a.name)} — Sistem: ${formatIDR(computeAccountBalance(a.id))}</option>`).join('')}</select></div>
+              <div><label class="block text-xs font-semibold mb-1">Saldo Fisik / Rekening Sebenarnya (Rp)</label><input name="actualBalance" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold" /></div>
+              <div><label class="block text-xs font-semibold mb-1">Catatan</label><input name="notes" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="Hasil cek brankas / mutasi bank" /></div>
+              <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-lg bg-emerald text-white text-xs font-semibold">Simpan Rekonsiliasi</button></div>
+            </form>
+          `);
+        } else if (action === 'open-budget-modal' || action === 'edit-budget') {
+          const b = action === 'edit-budget' ? state.budgets.find(x => x.id === actEl.dataset.id) : null;
+          openModal(b ? 'Revisi Anggaran' : 'Anggaran Baru', `
+            <form id="budget-form" data-edit-id="${esc(b?.id || '')}" class="space-y-3">
+              <div><label class="block text-xs font-semibold mb-1">Periode</label><input name="period" required value="${esc(b?.period || 'Desember 2026')}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="block text-xs font-semibold mb-1">Kategori</label><select name="category" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs">${state.categories.expense.map(c => `<option value="${esc(c)}" ${b?.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+                <div><label class="block text-xs font-semibold mb-1">Unit</label><select name="unit" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs">${state.units.map(u => `<option value="${esc(u)}" ${b?.unit === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select></div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="block text-xs font-semibold mb-1">Plafon Awal (Rp)</label><input name="initial" value="${b ? b.initial : ''}" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+                <div><label class="block text-xs font-semibold mb-1">Revisi (+/- Rp)</label><input name="revision" value="${b ? b.revision : 0}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              </div>
+              <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-lg bg-navy text-white text-xs font-semibold">Simpan</button></div>
+            </form>
+          `);
+        } else if (action === 'open-allocation-modal') {
+          openModal('Alokasi Dana (Non-Kas)', `
+            <form id="allocation-form" class="space-y-3">
+              <div><label class="block text-xs font-semibold mb-1">Anggaran Terkait</label><select name="budgetId" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs">${state.budgets.map(b => `<option value="${b.id}">${esc(b.category)} — ${esc(b.unit)}</option>`).join('')}</select></div>
+              <div><label class="block text-xs font-semibold mb-1">Sumber Dana</label><input name="fundingSource" required value="Rekening Bank BSI" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div><label class="block text-xs font-semibold mb-1">Nominal Direncanakan (Rp)</label><input name="plannedAmount" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold" /></div>
+              <div><label class="block text-xs font-semibold mb-1">Keterangan</label><input name="notes" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-lg bg-navy text-white text-xs font-semibold">Simpan Alokasi</button></div>
+            </form>
+          `);
+        } else if (action === 'open-disbursement-modal') {
+          const activeAccs = state.accounts.filter(a => a.isActive);
+          openModal('Penyaluran Dana', `
+            <form id="disbursement-form" class="space-y-3">
+              <div><label class="block text-xs font-semibold mb-1">Alokasi Terkait</label><select name="allocationId" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs">${state.allocations.map(a => `<option value="${a.id}">${esc(a.unit)} — ${esc(a.category)} (${formatIDR(a.plannedAmount)})</option>`).join('')}</select></div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="block text-xs font-semibold mb-1">Sumber Kas</label><select name="sourceAccountId" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs">${activeAccs.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
+                <div><label class="block text-xs font-semibold mb-1">Tanggal</label><input type="date" name="date" required value="${todayISO()}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              </div>
+              <div><label class="block text-xs font-semibold mb-1">Nama Penerima</label><input name="recipient" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div><label class="block text-xs font-semibold mb-1">Nominal Disalurkan (Rp)</label><input name="amount" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold" /></div>
+              <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-lg bg-navy text-white text-xs font-semibold">Salurkan Sekarang</button></div>
+            </form>
+          `);
+        } else if (action === 'create-lpj') {
+          const ds = state.disbursements.find(d => d.id === actEl.dataset.dsId);
+          if (!ds) return;
+          state.accountabilities.push({
+            id: uid('lpj'), disbursementId: ds.id, picName: ds.recipient, amountReceived: ds.amount,
+            items: [], amountReturned: 0, returnTxId: '', reportDate: todayISO(), status: 'Sedang dilaporkan', notes: ''
+          });
+          addAudit('CREATE_LPJ', 'LPJ', `LPJ dibuat untuk ${ds.disbursementNumber}`);
+          saveState();
+          navigate('pertanggungjawaban');
+          showToast('Draft LPJ berhasil dibuat.');
+        } else if (action === 'add-lpj-item') {
+          openModal('Tambah Rincian Belanja LPJ', `
+            <form id="lpj-item-form" data-lpj-id="${actEl.dataset.id}" class="space-y-3">
+              <div><label class="block text-xs font-semibold mb-1">Tanggal Nota</label><input type="date" name="date" required value="${todayISO()}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div><label class="block text-xs font-semibold mb-1">Keperluan / Deskripsi</label><input name="description" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div><label class="block text-xs font-semibold mb-1">Nominal Aktual (Rp)</label><input name="amount" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold" /></div>
+              <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-lg bg-navy text-white text-xs font-semibold">Tambah</button></div>
+            </form>
+          `);
+        } else if (action === 'return-lpj-sisa') {
+          const activeAccs = state.accounts.filter(a => a.isActive);
+          openModal('Kembalikan Sisa Dana LPJ ke Kas', `
+            <form id="lpj-return-form" data-lpj-id="${actEl.dataset.id}" class="space-y-3">
+              <div class="text-xs text-muted">Akan otomatis dicatat sebagai <b>Pemasukan (Pengembalian LPJ)</b> pada akun kas tujuan.</div>
+              <div><label class="block text-xs font-semibold mb-1">Akun Kas Penerima</label><select name="accountId" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs">${activeAccs.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
+              <div><label class="block text-xs font-semibold mb-1">Nominal Dikembalikan (Rp)</label><input name="amount" required value="${actEl.dataset.sisa}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold" /></div>
+              <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-lg bg-emerald text-white text-xs font-semibold">Catat Pengembalian</button></div>
+            </form>
+          `);
+        } else if (action === 'update-lpj-status') {
+          const lpj = state.accountabilities.find(l => l.id === actEl.dataset.id);
+          if (!lpj) return;
+          const opts = ['Belum dilaporkan', 'Sedang dilaporkan', 'Menunggu Pemeriksaan', 'Perlu perbaikan', 'Disetujui', 'Selesai'];
+          openModal('Ubah Status Pemeriksaan LPJ', `
+            <form id="lpj-status-form" data-lpj-id="${lpj.id}" class="space-y-3">
+              <select name="status" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">${opts.map(o => `<option ${lpj.status === o ? 'selected' : ''}>${o}</option>`).join('')}</select>
+              <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-lg bg-navy text-white text-xs font-semibold">Simpan Status</button></div>
+            </form>
+          `);
+        } else if (action === 'open-letter-modal') {
+          openModal('Catat Surat Masuk / Keluar', `
+            <form id="letter-form" class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="block text-xs font-semibold mb-1">Jenis</label><select name="direction" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs"><option>Masuk</option><option>Keluar</option></select></div>
+                <div><label class="block text-xs font-semibold mb-1">Tanggal</label><input type="date" name="date" required value="${todayISO()}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="block text-xs font-semibold mb-1">Pengirim</label><input name="sender" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+                <div><label class="block text-xs font-semibold mb-1">Penerima</label><input name="recipient" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              </div>
+              <div><label class="block text-xs font-semibold mb-1">Perihal</label><input name="subject" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-lg bg-navy text-white text-xs font-semibold">Simpan Surat</button></div>
+            </form>
+          `);
+        } else if (action === 'open-doc-modal') {
+          openModal('Arsipkan Dokumen Baru', `
+            <form id="doc-form" class="space-y-3">
+              <div><label class="block text-xs font-semibold mb-1">Judul Dokumen</label><input name="title" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div><label class="block text-xs font-semibold mb-1">Kategori</label><select name="category" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs"><option>Kuitansi</option><option>Nota</option><option>Bukti Transfer</option><option>Surat</option><option>Laporan</option><option>Dokumen Anggaran</option><option>Dokumen LPJ</option></select></div>
+              <div><label class="block text-xs font-semibold mb-1">Referensi Transaksi / Surat</label><input name="relatedRef" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div><label class="block text-xs font-semibold mb-1">Upload File (Opsional)</label><input type="file" name="file" accept="image/*,.pdf" class="w-full text-xs text-muted" /></div>
+              <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-lg bg-navy text-white text-xs font-semibold">Simpan Arsip</button></div>
+            </form>
+          `);
+        } else if (action === 'open-task-modal') {
+          openModal('Tugas / Agenda Baru', `
+            <form id="task-form" class="space-y-3">
+              <div><label class="block text-xs font-semibold mb-1">Nama Tugas</label><input name="title" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="block text-xs font-semibold mb-1">Prioritas</label><select name="priority" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-xs"><option>Tinggi</option><option>Sedang</option><option>Rendah</option></select></div>
+                <div><label class="block text-xs font-semibold mb-1">Tenggat Waktu</label><input type="date" name="dueDate" required value="${addDaysISO(2)}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              </div>
+              <div><label class="block text-xs font-semibold mb-1">Deskripsi</label><textarea name="description" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"></textarea></div>
+              <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-lg bg-navy text-white text-xs font-semibold">Simpan Tugas</button></div>
+            </form>
+          `);
+        } else if (action === 'complete-task') {
+          const t = state.tasks.find(x => x.id === actEl.dataset.id);
+          if (t) { t.status = 'Selesai'; saveState(); renderCurrentView(); showToast('Tugas ditandai selesai.'); }
+        } else if (action === 'delete-tx') {
+          const tx = state.transactions.find(t => t.id === actEl.dataset.id);
+          if (!tx) return;
+          openConfirm('Hapus Transaksi', `Hapus permanen transaksi ${tx.txNumber} (${formatIDR(tx.amount)})? Saldo akun terkait akan otomatis disesuaikan.`, () => {
+            state.transactions = state.transactions.filter(t => t.id !== tx.id);
+            addAudit('DELETE_TX', 'Transaction', `Hapus ${tx.txNumber} (${formatIDR(tx.amount)})`);
+            saveState(); renderCurrentView(); showToast(`Transaksi ${tx.txNumber} dihapus.`);
+          });
+        } else if (action === 'delete-account') {
+          const acc = state.accounts.find(a => a.id === actEl.dataset.id);
+          if (!acc) return;
+          openConfirm('Hapus Akun Kas / Rekening', `Hapus akun "${acc.name}" dari daftar?`, () => {
+            state.accounts = state.accounts.filter(a => a.id !== acc.id);
+            addAudit('DELETE_ACC', 'Account', `Hapus akun ${acc.name}`);
+            saveState(); renderCurrentView(); showToast(`Akun ${acc.name} dihapus.`);
+          });
+        } else if (action === 'delete-transfer') {
+          const tr = state.transfers.find(x => x.id === actEl.dataset.id);
+          if (!tr) return;
+          openConfirm('Hapus Transfer', `Hapus permanen riwayat transfer ${tr.transferNumber}?`, () => {
+            state.transfers = state.transfers.filter(x => x.id !== tr.id);
+            addAudit('DELETE_TRANSFER', 'Transfer', `Hapus ${tr.transferNumber}`);
+            saveState(); renderCurrentView(); showToast(`Transfer ${tr.transferNumber} dihapus.`);
+          });
+        } else if (action === 'delete-recon') {
+          state.reconciliations = state.reconciliations.filter(r => r.id !== actEl.dataset.id);
+          addAudit('DELETE_RECON', 'Reconciliation', 'Hapus catatan rekonsiliasi');
+          saveState(); renderCurrentView(); showToast('Catatan rekonsiliasi dihapus.');
+        } else if (action === 'delete-budget') {
+          const b = state.budgets.find(x => x.id === actEl.dataset.id);
+          if (!b) return;
+          openConfirm('Hapus Anggaran', `Hapus anggaran "${b.category} — ${b.unit}"?`, () => {
+            state.budgets = state.budgets.filter(x => x.id !== b.id);
+            addAudit('DELETE_BUDGET', 'Budget', `Hapus ${b.category} (${b.unit})`);
+            saveState(); renderCurrentView(); showToast('Anggaran dihapus.');
+          });
+        } else if (action === 'delete-allocation') {
+          const al = state.allocations.find(x => x.id === actEl.dataset.id);
+          if (!al) return;
+          openConfirm('Hapus Alokasi Dana', `Hapus alokasi "${al.unit} — ${al.category}"?`, () => {
+            state.allocations = state.allocations.filter(x => x.id !== al.id);
+            addAudit('DELETE_ALLOCATION', 'Allocation', `Hapus alokasi ${al.unit}`);
+            saveState(); renderCurrentView(); showToast('Alokasi dana dihapus.');
+          });
+        } else if (action === 'delete-disbursement') {
+          const ds = state.disbursements.find(x => x.id === actEl.dataset.id);
+          if (!ds) return;
+          openConfirm('Hapus Penyaluran Dana', `Hapus penyaluran ${ds.disbursementNumber} (${formatIDR(ds.amount)})? Saldo kas sumber akan kembali.`, () => {
+            state.disbursements = state.disbursements.filter(x => x.id !== ds.id);
+            addAudit('DELETE_DISBURSEMENT', 'Disbursement', `Hapus ${ds.disbursementNumber}`);
+            saveState(); renderCurrentView(); showToast(`Penyaluran ${ds.disbursementNumber} dihapus.`);
+          });
+        } else if (action === 'delete-lpj') {
+          const lpj = state.accountabilities.find(x => x.id === actEl.dataset.id);
+          if (!lpj) return;
+          openConfirm('Hapus LPJ', `Hapus laporan pertanggungjawaban milik ${lpj.picName}?`, () => {
+            state.accountabilities = state.accountabilities.filter(x => x.id !== lpj.id);
+            addAudit('DELETE_LPJ', 'LPJ', `Hapus LPJ ${lpj.picName}`);
+            saveState(); renderCurrentView(); showToast('LPJ dihapus.');
+          });
+        } else if (action === 'delete-lpj-item') {
+          const lpj = state.accountabilities.find(x => x.id === actEl.dataset.lpjId);
+          if (!lpj) return;
+          lpj.items = lpj.items.filter(it => it.id !== actEl.dataset.itemId);
+          addAudit('DELETE_LPJ_ITEM', 'LPJ', `Hapus rincian belanja LPJ ${lpj.picName}`);
+          saveState(); renderCurrentView(); showToast('Rincian belanja LPJ dihapus.');
+        } else if (action === 'delete-letter') {
+          const l = state.correspondence.find(x => x.id === actEl.dataset.id);
+          if (!l) return;
+          openConfirm('Hapus Surat', `Hapus arsip surat ${l.letterNumber}?`, () => {
+            state.correspondence = state.correspondence.filter(x => x.id !== l.id);
+            addAudit('DELETE_LETTER', 'Correspondence', `Hapus ${l.letterNumber}`);
+            saveState(); renderCurrentView(); showToast(`Surat ${l.letterNumber} dihapus.`);
+          });
+        } else if (action === 'delete-doc') {
+          const d = state.documents.find(x => x.id === actEl.dataset.id);
+          if (!d) return;
+          openConfirm('Hapus Dokumen', `Hapus dokumen "${d.title}" dari arsip?`, () => {
+            state.documents = state.documents.filter(x => x.id !== d.id);
+            addAudit('DELETE_DOC', 'Document', `Hapus ${d.title}`);
+            saveState(); renderCurrentView(); showToast('Dokumen dihapus dari arsip.');
+          });
+        } else if (action === 'delete-unit') {
+          const idx = parseInt(actEl.dataset.idx, 10);
+          const name = state.units[idx];
+          if (!name) return;
+          openConfirm('Hapus Unit / Bagian', `Hapus unit "${name}" dari daftar pilihan?`, () => {
+            state.units.splice(idx, 1);
+            addAudit('DELETE_UNIT', 'Settings', `Hapus unit ${name}`);
+            saveState(); renderCurrentView(); showToast(`Unit "${name}" dihapus.`);
+          });
+        } else if (action === 'delete-cat') {
+          const cType = actEl.dataset.type;
+          const idx = parseInt(actEl.dataset.idx, 10);
+          const name = state.categories[cType]?.[idx];
+          if (!name) return;
+          openConfirm('Hapus Kategori', `Hapus kategori "${name}"?`, () => {
+            state.categories[cType].splice(idx, 1);
+            addAudit('DELETE_CATEGORY', 'Settings', `Hapus kategori ${cType}: ${name}`);
+            saveState(); renderCurrentView(); showToast(`Kategori "${name}" dihapus.`);
+          });
+        } else if (action === 'delete-task') {
+          const t = state.tasks.find(x => x.id === actEl.dataset.id);
+          if (!t) return;
+          openConfirm('Hapus Tugas', `Hapus tugas "${t.title}"?`, () => {
+            state.tasks = state.tasks.filter(x => x.id !== t.id);
+            addAudit('DELETE_TASK', 'Task', `Hapus ${t.title}`);
+            saveState(); renderCurrentView(); showToast('Tugas dihapus.');
+          });
+        } else if (action === 'backup-json') {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = `pondok-admin-pro-backup-${todayISO()}.json`;
+          document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+          showToast('Backup JSON berhasil diunduh.');
+        } else if (action === 'reset-demo-data') {
+          openConfirm('Reset ke Data Awal', 'Semua perubahan lokal akan diganti dengan data contoh awal.', () => {
+            state = createSeedData();
+            saveState();
+            showToast('Data berhasil direset ke contoh awal.');
+            renderCurrentView();
+          });
+        }
+      });
+
+      document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirm);
+      document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+        const reason = document.getElementById('confirm-reason-input').value.trim();
+        if (pendingConfirmRequireReason && !reason) {
+          showToast('Alasan pembatalan wajib diisi.', 'error');
+          return;
+        }
+        const cb = pendingConfirmCallback;
+        closeConfirm();
+        if (cb) cb(reason);
+      });
+
+      // Live search & filters
+      document.addEventListener('input', (e) => {
+        if (e.target.id === 'tx-search-input') {
+          searchQueries[e.target.dataset.txType] = e.target.value;
+          renderTxModule(e.target.dataset.txType);
+          const el = document.getElementById('tx-search-input');
+          if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+        } else if (e.target.id === 'letter-search-input') {
+          searchQueries.letter = e.target.value;
+          renderAdministration();
+          const el = document.getElementById('letter-search-input');
+          if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+        } else if (e.target.id === 'archive-search-input') {
+          searchQueries.archive = e.target.value;
+          renderArchive();
+          const el = document.getElementById('archive-search-input');
+          if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        if (e.target.id === 'tx-status-select') {
+          statusFilters[e.target.dataset.txType] = e.target.value;
+          renderCurrentView();
+        } else if (e.target.id === 'custom-start') {
+          customDateRange.start = e.target.value;
+          renderCurrentView();
+        } else if (e.target.id === 'custom-end') {
+          customDateRange.end = e.target.value;
+          renderCurrentView();
+        } else if (e.target.id === 'restore-json-input' && e.target.files?.[0]) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (!parsed || !Array.isArray(parsed.accounts)) throw new Error('Invalid');
+              state = parsed;
+              saveState();
+              showToast('Backup JSON berhasil dipulihkan.');
+              renderCurrentView();
+            } catch (err) {
+              showToast('File JSON tidak valid.', 'error');
+            }
+          };
+          reader.readAsText(e.target.files[0]);
+        }
+      });
+
+      // Form submissions
+      document.addEventListener('submit', (e) => {
+        const form = e.target;
+        e.preventDefault();
+
+        if (form.id === 'tx-form') {
+          const mode = e.submitter?.dataset?.mode || 'posted';
+          const editId = form.dataset.editId;
+          const type = form.dataset.txType;
+          const fd = new FormData(form);
+          const amount = toIntMoney(fd.get('amount'));
+          const accountId = String(fd.get('accountId'));
+          if (amount <= 0) { showToast('Nominal harus lebih dari 0.', 'error'); return; }
+          if (type === 'expense' && mode === 'posted' && !state.settings.allowNegativeBalance) {
+            const avail = computeAccountBalance(accountId);
+            if (amount > avail) { showToast(`Saldo tidak mencukupi (${formatIDR(avail)}).`, 'error'); return; }
+          }
+
+          const saveRecord = (proofName, proofData) => {
+            if (editId) {
+              const ex = state.transactions.find(t => t.id === editId);
+              if (ex) {
+                Object.assign(ex, {
+                  date: String(fd.get('date')), accountId, category: String(fd.get('category')),
+                  unit: String(fd.get('unit')), method: String(fd.get('method')),
+                  counterparty: String(fd.get('counterparty')), description: String(fd.get('description')),
+                  amount, status: mode
+                });
+                if (proofData) { ex.proofName = proofName; ex.proofData = proofData; }
+                addAudit('EDIT_TX', 'Transaction', `${ex.txNumber} -> ${mode}`);
+              }
+            } else {
+              const txNumber = genNumber(type === 'income' ? 'IN' : 'EX', state.transactions, 'txNumber');
+              state.transactions.unshift({
+                id: uid('tx'), txNumber, type, date: String(fd.get('date')), accountId,
+                category: String(fd.get('category')), unit: String(fd.get('unit')),
+                method: String(fd.get('method')), counterparty: String(fd.get('counterparty')),
+                description: String(fd.get('description')), amount, status: mode, voidReason: '',
+                proofName: proofName || '', proofData: proofData || ''
+              });
+              addAudit(mode === 'posted' ? 'POST_TX' : 'DRAFT_TX', 'Transaction', `${txNumber} (${formatIDR(amount)})`);
+            }
+            saveState();
+            closeModal();
+            showToast(mode === 'posted' ? 'Transaksi berhasil diposting.' : 'Transaksi disimpan sebagai draft.');
+            renderCurrentView();
+          };
+
+          const file = fd.get('proof');
+          if (file && file.size > 0) {
+            const reader = new FileReader();
+            reader.onload = () => saveRecord(file.name, String(reader.result));
+            reader.readAsDataURL(file);
+          } else {
+            saveRecord('', '');
+          }
+        } else if (form.id === 'account-form') {
+          const fd = new FormData(form);
+          const editId = form.dataset.editId;
+          const openingBalance = toIntMoney(fd.get('openingBalance'));
+          if (editId) {
+            const acc = state.accounts.find(a => a.id === editId);
+            if (acc) Object.assign(acc, { name: String(fd.get('name')), code: String(fd.get('code')), type: String(fd.get('type')), openingBalance });
+          } else {
+            state.accounts.push({ id: uid('acc'), name: String(fd.get('name')), code: String(fd.get('code')), type: String(fd.get('type')), openingBalance, isActive: true });
+          }
+          addAudit('SAVE_ACC', 'Account', String(fd.get('name')));
+          saveState(); closeModal(); renderCurrentView(); showToast('Akun kas/rekening disimpan.');
+        } else if (form.id === 'transfer-form') {
+          const fd = new FormData(form);
+          const fromId = String(fd.get('fromAccountId'));
+          const toId = String(fd.get('toAccountId'));
+          const amount = toIntMoney(fd.get('amount'));
+          if (fromId === toId) { showToast('Akun asal dan tujuan tidak boleh sama.', 'error'); return; }
+          if (amount <= 0) { showToast('Nominal harus lebih dari 0.', 'error'); return; }
+          if (!state.settings.allowNegativeBalance && amount > computeAccountBalance(fromId)) {
+            showToast('Saldo akun asal tidak mencukupi.', 'error'); return;
+          }
+          const num = genNumber('TRF', state.transfers, 'transferNumber');
+          state.transfers.unshift({
+            id: uid('trf'), transferNumber: num, date: String(fd.get('date')),
+            fromAccountId: fromId, toAccountId: toId, amount,
+            description: String(fd.get('description')), status: 'posted', voidReason: ''
+          });
+          addAudit('TRANSFER', 'Transfer', `${num}: ${getAccountName(fromId)} -> ${getAccountName(toId)} (${formatIDR(amount)})`);
+          saveState(); closeModal(); renderCurrentView(); showToast('Transfer antar-akun berhasil.');
+        } else if (form.id === 'recon-form') {
+          const fd = new FormData(form);
+          const accountId = String(fd.get('accountId'));
+          const sysBal = computeAccountBalance(accountId);
+          const actual = toIntMoney(fd.get('actualBalance'));
+          state.reconciliations.unshift({ id: uid('rec'), accountId, date: todayISO(), systemBalance: sysBal, actualBalance: actual, difference: actual - sysBal, notes: String(fd.get('notes')) });
+          addAudit('RECONCILE', 'Account', `${getAccountName(accountId)} selisih ${formatIDR(actual - sysBal)}`);
+          saveState(); closeModal(); renderCurrentView(); showToast('Rekonsiliasi dicatat.');
+        } else if (form.id === 'budget-form') {
+          const fd = new FormData(form);
+          const editId = form.dataset.editId;
+          const rev = parseInt(String(fd.get('revision') || '0').replace(/[^\d-]/g, ''), 10) || 0;
+          if (editId) {
+            const b = state.budgets.find(x => x.id === editId);
+            if (b) Object.assign(b, { period: String(fd.get('period')), category: String(fd.get('category')), unit: String(fd.get('unit')), initial: toIntMoney(fd.get('initial')), revision: rev });
+          } else {
+            state.budgets.push({ id: uid('bg'), period: String(fd.get('period')), category: String(fd.get('category')), unit: String(fd.get('unit')), initial: toIntMoney(fd.get('initial')), revision: rev, committed: 0 });
+          }
+          addAudit('SAVE_BUDGET', 'Budget', `${fd.get('category')} (${fd.get('unit')})`);
+          saveState(); closeModal(); renderCurrentView(); showToast('Anggaran berhasil disimpan.');
+        } else if (form.id === 'allocation-form') {
+          const fd = new FormData(form);
+          const b = state.budgets.find(x => x.id === String(fd.get('budgetId')));
+          state.allocations.unshift({
+            id: uid('al'), budgetId: b?.id || '', fundingSource: String(fd.get('fundingSource')),
+            unit: b?.unit || '-', category: b?.category || '-', plannedAmount: toIntMoney(fd.get('plannedAmount')),
+            period: b?.period || todayISO().slice(0, 7), notes: String(fd.get('notes')), status: 'Aktif'
+          });
+          addAudit('ALLOCATION', 'Allocation', `Alokasi non-kas ${formatIDR(toIntMoney(fd.get('plannedAmount')))}`);
+          saveState(); closeModal(); renderCurrentView(); showToast('Alokasi dana tersimpan (non-kas).');
+        } else if (form.id === 'disbursement-form') {
+          const fd = new FormData(form);
+          const alloc = state.allocations.find(a => a.id === String(fd.get('allocationId')));
+          const sourceAccountId = String(fd.get('sourceAccountId'));
+          const amount = toIntMoney(fd.get('amount'));
+          if (amount <= 0) { showToast('Nominal harus lebih dari 0.', 'error'); return; }
+          if (!state.settings.allowNegativeBalance && amount > computeAccountBalance(sourceAccountId)) {
+            showToast('Saldo akun sumber tidak cukup.', 'error'); return;
+          }
+          const num = genNumber('PNY', state.disbursements, 'disbursementNumber');
+          state.disbursements.unshift({
+            id: uid('ds'), disbursementNumber: num, date: String(fd.get('date')),
+            allocationId: alloc?.id || '', sourceAccountId, unit: alloc?.unit || '-',
+            recipient: String(fd.get('recipient')), amount, method: 'Transfer / Tunai', status: 'Disalurkan', proofName: ''
+          });
+          addAudit('DISBURSE', 'Disbursement', `${num} (${formatIDR(amount)})`);
+          saveState(); closeModal(); renderCurrentView(); showToast('Penyaluran dana berhasil dicatat.');
+        } else if (form.id === 'lpj-item-form') {
+          const fd = new FormData(form);
+          const lpj = state.accountabilities.find(l => l.id === form.dataset.lpjId);
+          if (lpj) {
+            lpj.items.push({ id: uid('it'), date: String(fd.get('date')), description: String(fd.get('description')), amount: toIntMoney(fd.get('amount')) });
+            saveState(); closeModal(); renderCurrentView(); showToast('Rincian belanja LPJ ditambahkan.');
+          }
+        } else if (form.id === 'lpj-return-form') {
+          const fd = new FormData(form);
+          const lpj = state.accountabilities.find(l => l.id === form.dataset.lpjId);
+          const amount = toIntMoney(fd.get('amount'));
+          const accountId = String(fd.get('accountId'));
+          if (lpj && amount > 0) {
+            const txNumber = genNumber('IN', state.transactions, 'txNumber');
+            const txId = uid('tx');
+            state.transactions.unshift({
+              id: txId, txNumber, type: 'income', date: todayISO(), accountId,
+              category: 'Pengembalian LPJ', unit: 'Kesekretariatan', counterparty: lpj.picName,
+              method: 'Tunai / Transfer', amount, description: `Pengembalian sisa dana LPJ`, status: 'posted', voidReason: '', proofName: '', proofData: ''
+            });
+            lpj.amountReturned += amount;
+            lpj.returnTxId = txId;
+            addAudit('LPJ_RETURN', 'LPJ', `Pengembalian ${formatIDR(amount)} masuk ${txNumber}`);
+            saveState(); closeModal(); renderCurrentView(); showToast('Pengembalian sisa dicatat sebagai pemasukan.');
+          }
+        } else if (form.id === 'lpj-status-form') {
+          const fd = new FormData(form);
+          const lpj = state.accountabilities.find(l => l.id === form.dataset.lpjId);
+          if (lpj) { lpj.status = String(fd.get('status')); addAudit('LPJ_STATUS', 'LPJ', `Status -> ${lpj.status}`); saveState(); closeModal(); renderCurrentView(); showToast('Status LPJ diperbarui.'); }
+        } else if (form.id === 'letter-form') {
+          const fd = new FormData(form);
+          const dir = String(fd.get('direction'));
+          const num = genNumber(dir === 'Masuk' ? 'SM' : 'SK', state.correspondence, 'letterNumber');
+          state.correspondence.unshift({
+            id: uid('ltr'), letterNumber: num, direction: dir, date: String(fd.get('date')),
+            sender: String(fd.get('sender')), recipient: String(fd.get('recipient')),
+            subject: String(fd.get('subject')), classification: 'Umum', status: dir === 'Masuk' ? 'Diarsipkan' : 'Terkirim', attachmentName: ''
+          });
+          addAudit('ADD_LETTER', 'Correspondence', num);
+          saveState(); closeModal(); renderCurrentView(); showToast('Surat berhasil dicatat.');
+        } else if (form.id === 'doc-form') {
+          const fd = new FormData(form);
+          const file = fd.get('file');
+          const pushDoc = (fileName, dataUrl) => {
+            state.documents.unshift({ id: uid('doc'), title: String(fd.get('title')), fileName: fileName || 'dokumen-tanpa-file', category: String(fd.get('category')), date: todayISO(), relatedRef: String(fd.get('relatedRef')), dataUrl: dataUrl || '' });
+            saveState(); closeModal(); renderCurrentView(); showToast('Dokumen diarsipkan.');
+          };
+          if (file && file.size > 0) {
+            const reader = new FileReader();
+            reader.onload = () => pushDoc(file.name, String(reader.result));
+            reader.readAsDataURL(file);
+          } else pushDoc('', '');
+        } else if (form.id === 'task-form') {
+          const fd = new FormData(form);
+          state.tasks.push({ id: uid('tsk'), title: String(fd.get('title')), priority: String(fd.get('priority')), dueDate: String(fd.get('dueDate')), startDate: todayISO(), description: String(fd.get('description')), status: 'Belum dikerjakan', notes: '' });
+          saveState(); closeModal(); renderCurrentView(); showToast('Tugas ditambahkan.');
+        } else if (form.id === 'add-unit-form') {
+          const name = String(new FormData(form).get('name') || '').trim();
+          if (name && !state.units.includes(name)) {
+            state.units.push(name);
+            addAudit('ADD_UNIT', 'Settings', `Tambah unit ${name}`);
+            saveState(); renderCurrentView(); showToast(`Unit "${name}" ditambahkan.`);
+          } else if (name) {
+            showToast('Unit sudah ada.', 'warning');
+          }
+        } else if (form.id === 'add-income-cat-form' || form.id === 'add-expense-cat-form') {
+          const cType = form.id === 'add-income-cat-form' ? 'income' : 'expense';
+          const name = String(new FormData(form).get('name') || '').trim();
+          if (name && !state.categories[cType].includes(name)) {
+            state.categories[cType].push(name);
+            addAudit('ADD_CATEGORY', 'Settings', `Tambah kategori ${cType}: ${name}`);
+            saveState(); renderCurrentView(); showToast(`Kategori "${name}" ditambahkan.`);
+          } else if (name) {
+            showToast('Kategori sudah ada.', 'warning');
+          }
+        } else if (form.id === 'settings-form') {
+          state.settings.pondokName = document.getElementById('setting-pondok-name').value.trim() || 'PONDOK ADMIN PRO';
+          state.settings.allowNegativeBalance = document.getElementById('setting-allow-negative').checked;
+          addAudit('UPDATE_SETTINGS', 'Settings', `Allow negative: ${state.settings.allowNegativeBalance}`);
+          saveState(); renderNavigation(); showToast('Pengaturan disimpan.');
+        }
+      });
+
+      // === Service Worker Registration (PWA / GitHub Pages) ===
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // === Google Drive Auto-Backup (OAuth 2.0 GIS + Drive API v3) ===
+      const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+      const DRIVE_BACKUP_NAME = 'pondok-admin-pro-backup.json';
+      let driveAccessToken = '';
+      let driveTokenClient = null;
+      let driveAutoBackupTimer = null;
+      window.gdriveState = { connected: false };
+
+      function scheduleDriveAutoBackup() {
+        if (!driveAccessToken || state.settings.googleAutoSync === false) return;
+        clearTimeout(driveAutoBackupTimer);
+        driveAutoBackupTimer = setTimeout(() => {
+          uploadBackupToDrive(true);
+        }, 30000);
+      }
+
+      function saveDriveClientIdFromUI() {
+        const input = document.getElementById('gdrive-client-id-input');
+        if (input) {
+          state.settings.googleClientId = input.value.trim();
+        }
+        const autoEl = document.getElementById('gdrive-auto-sync');
+        if (autoEl) {
+          state.settings.googleAutoSync = autoEl.checked;
+        }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function connectGoogleDrive(onConnected) {
+        saveDriveClientIdFromUI();
+        const clientId = (state.settings.googleClientId || '').trim();
+        if (!clientId) {
+          showToast('Isi Google OAuth Client ID terlebih dahulu di menu Pengaturan.', 'warning');
+          return;
+        }
+        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+          showToast('Script Google Identity Services belum siap. Pastikan koneksi internet aktif dan halaman dibuka lewat HTTPS.', 'error');
+          return;
+        }
+        driveTokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: DRIVE_SCOPE,
+          callback: (resp) => {
+            if (resp.error) {
+              showToast('Login Google Drive dibatalkan atau gagal.', 'error');
+              return;
+            }
+            driveAccessToken = resp.access_token;
+            window.gdriveState.connected = true;
+            showToast('Google Drive berhasil terhubung!');
+            if (currentRoute === 'pengaturan') renderCurrentView();
+            if (typeof onConnected === 'function') onConnected();
+          }
+        });
+        driveTokenClient.requestAccessToken({ prompt: '' });
+      }
+
+      async function findDriveBackupFileId() {
+        const q = encodeURIComponent(`name='${DRIVE_BACKUP_NAME}' and trashed=false`);
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&spaces=drive`, {
+          headers: { Authorization: `Bearer ${driveAccessToken}` }
+        });
+        if (!res.ok) throw new Error('Gagal mencari file backup di Drive');
+        const data = await res.json();
+        return data.files?.[0]?.id || null;
+      }
+
+      async function uploadBackupToDrive(silent = false) {
+        if (!driveAccessToken) {
+          if (!silent) connectGoogleDrive(() => uploadBackupToDrive(false));
+          return;
+        }
+        try {
+          const existingId = await findDriveBackupFileId();
+          const boundary = 'pondok_admin_pro_boundary';
+          const metadata = { name: DRIVE_BACKUP_NAME, mimeType: 'application/json' };
+          const bodyStr = JSON.stringify(state, null, 2);
+          const multipart =
+            `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n` +
+            JSON.stringify(metadata) +
+            `\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n` +
+            bodyStr +
+            `\r\n--${boundary}--`;
+          const url = existingId
+            ? `https://www.googleapis.com/upload/drive/v3/files/${existingId}?uploadType=multipart`
+            : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+          const method = existingId ? 'PATCH' : 'POST';
+          const res = await fetch(url, {
+            method,
+            headers: {
+              Authorization: `Bearer ${driveAccessToken}`,
+              'Content-Type': `multipart/related; boundary=${boundary}`
+            },
+            body: multipart
+          });
+          if (!res.ok) {
+            if (res.status === 401) {
+              driveAccessToken = '';
+              window.gdriveState.connected = false;
+              if (!silent) showToast('Sesi Google Drive berakhir. Klik Hubungkan ulang.', 'warning');
+              return;
+            }
+            throw new Error('Upload gagal');
+          }
+          state.settings.lastDriveSync = new Date().toLocaleString('id-ID');
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          const el = document.getElementById('gdrive-last-sync');
+          if (el) el.textContent = 'Backup Drive terakhir: ' + state.settings.lastDriveSync;
+          if (!silent) showToast('Backup berhasil disimpan ke Google Drive!');
+        } catch (err) {
+          if (!silent) showToast('Gagal mengunggah backup ke Google Drive.', 'error');
+        }
+      }
+
+      async function restoreBackupFromDrive() {
+        if (!driveAccessToken) {
+          connectGoogleDrive(() => restoreBackupFromDrive());
+          return;
+        }
+        try {
+          const fileId = await findDriveBackupFileId();
+          if (!fileId) {
+            showToast('File backup belum ditemukan di Google Drive akun ini.', 'warning');
+            return;
+          }
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+            headers: { Authorization: `Bearer ${driveAccessToken}` }
+          });
+          if (!res.ok) throw new Error('Download gagal');
+          const parsed = await res.json();
+          if (!parsed || !Array.isArray(parsed.accounts)) throw new Error('Format tidak valid');
+          state = parsed;
+          saveState();
+          renderNavigation();
+          renderCurrentView();
+          showToast('Data berhasil dipulihkan dari Google Drive!');
+        } catch (err) {
+          showToast('Gagal memulihkan data dari Google Drive.', 'error');
+        }
+      }
+
+      // Hook tombol Google Drive
+      document.addEventListener('click', (e) => {
+        const actEl = e.target.closest('[data-action]');
+        if (!actEl) return;
+        const a = actEl.dataset.action;
+        if (a === 'gdrive-connect') connectGoogleDrive();
+        else if (a === 'gdrive-backup-now') uploadBackupToDrive(false);
+        else if (a === 'gdrive-restore-now') restoreBackupFromDrive();
+      });
+
+      document.addEventListener('change', (e) => {
+        if (e.target.id === 'gdrive-client-id-input' || e.target.id === 'gdrive-auto-sync') {
+          saveDriveClientIdFromUI();
+        }
+      });
+
+      // Init
+      renderNavigation();
+      renderCurrentView();
+    })();
+  </script>
+</body>
+</html>
