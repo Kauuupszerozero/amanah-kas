@@ -70,6 +70,39 @@
   </style>
 </head>
 <body class="bg-bgapp text-ink antialiased overflow-x-hidden">
+  <!-- Auth Screen (Login / Daftar Akun) -->
+  <div id="auth-screen" class="no-print hidden fixed inset-0 z-[100] bg-navy flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-surface rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <div class="px-6 pt-7 pb-5 text-center bg-gradient-to-b from-slate-50 to-white border-b border-slate-100">
+        <img src="./icons/icon-192.png" alt="AmanahKas" class="w-16 h-16 rounded-2xl mx-auto shadow-md object-cover bg-white" />
+        <h1 class="text-xl font-extrabold text-navy mt-3 tracking-tight">AmanahKas</h1>
+        <p class="text-xs text-muted mt-0.5">Administrasi & Keuangan Pondok Pesantren</p>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+          <button type="button" id="auth-tab-login" class="py-2 rounded-lg bg-surface text-navy shadow-sm">Masuk</button>
+          <button type="button" id="auth-tab-register" class="py-2 rounded-lg text-muted">Daftar Akun</button>
+        </div>
+        <form id="auth-login-form" class="space-y-3">
+          <div><label class="block text-xs font-semibold text-ink mb-1">Email</label><input type="email" name="email" required placeholder="admin@pondok.id" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-ink mb-1">Password</label><input type="password" name="password" required placeholder="Masukkan password" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" /></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-navy text-white text-sm font-bold shadow">Masuk ke AmanahKas</button>
+        </form>
+        <form id="auth-register-form" class="hidden space-y-3">
+          <div><label class="block text-xs font-semibold text-ink mb-1">Nama Lengkap</label><input type="text" name="fullName" required placeholder="Contoh: Ahmad Fauzi" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-ink mb-1">Nama Pondok Pesantren</label><input type="text" name="pondokName" required placeholder="Contoh: PP. Al-Hikmah" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-ink mb-1">Email (Google disarankan)</label><input type="email" name="email" required placeholder="nama@gmail.com" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-ink mb-1">Password (min. 6 karakter)</label><input type="password" name="password" minlength="6" required placeholder="Minimal 6 karakter" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" /></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald text-white text-sm font-bold shadow">Buat Akun Baru</button>
+        </form>
+        <div class="text-center pt-2 border-t border-slate-100 space-y-2">
+          <button type="button" id="auth-google-btn" class="w-full py-2.5 rounded-xl border border-slate-300 bg-white text-ink text-xs font-semibold inline-flex items-center justify-center gap-2"><span>☁️</span><span>Masuk & Aktifkan Backup Google Drive</span></button>
+          <button type="button" id="auth-guest-btn" class="text-[11px] font-medium text-muted hover:text-navy underline">Lanjutkan dengan Mode Demo (Tanpa Login)</button>
+        </div>
+        <p id="auth-error" class="hidden text-xs text-danger text-center font-medium"></p>
+      </div>
+    </div>
+  </div>
   <!-- Toast Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-[92vw] sm:max-w-sm pointer-events-none no-print"></div>
 
@@ -84,11 +117,14 @@
     </div>
     <nav id="sidebar-nav" class="flex-1 overflow-y-auto py-3 px-2 space-y-4 no-scrollbar"></nav>
     <div class="p-4 border-t border-white/10 text-xs text-slate-300 flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-full bg-emerald/20 text-emerald flex items-center justify-center font-semibold">AD</div>
+      <div id="sidebar-user-avatar" class="w-8 h-8 rounded-full bg-emerald/20 text-emerald flex items-center justify-center font-semibold shrink-0">AD</div>
       <div class="min-w-0 flex-1">
-        <div class="text-white font-medium truncate">Administrator</div>
-        <div class="text-[11px] text-slate-400">Penyimpanan Lokal Aman</div>
+        <div id="sidebar-user-name" class="text-white font-medium truncate">Administrator</div>
+        <div id="sidebar-user-sub" class="text-[11px] text-slate-400 truncate">Penyimpanan Lokal</div>
       </div>
+      <button type="button" data-action="logout-account" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10" title="Keluar Akun" aria-label="Keluar Akun">
+        <i data-lucide="log-out" class="w-4 h-4"></i>
+      </button>
     </div>
   </aside>
 
@@ -1588,6 +1624,7 @@
                 <button type="button" data-action="gdrive-connect" class="px-3.5 py-2 rounded-lg bg-navy text-white text-xs font-semibold">Hubungkan Google Drive</button>
                 <button type="button" data-action="gdrive-backup-now" class="px-3.5 py-2 rounded-lg bg-emerald text-white text-xs font-semibold">Backup ke Drive Sekarang</button>
                 <button type="button" data-action="gdrive-restore-now" class="px-3.5 py-2 rounded-lg border border-navy text-navy text-xs font-semibold">Pulihkan dari Drive</button>
+                <button type="button" data-action="logout-account" class="px-3.5 py-2 rounded-lg bg-danger-soft text-danger text-xs font-semibold">Keluar Akun</button>
               </div>
             </div>
 
@@ -2517,9 +2554,103 @@
         }
       });
 
+      const USERS_KEY = 'amanah_kas_users_v1';
+      const SESSION_KEY = 'amanah_kas_session_v1';
+      function loadUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); } catch (e) { return []; } }
+      function saveUsers(u) { try { localStorage.setItem(USERS_KEY, JSON.stringify(u)); } catch (e) {} }
+      function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; } }
+      function setSession(s) { try { s ? localStorage.setItem(SESSION_KEY, JSON.stringify(s)) : localStorage.removeItem(SESSION_KEY); } catch (e) {} }
+      async function hashPassword(pw) {
+        try {
+          if (window.crypto && crypto.subtle) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pw)));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+          }
+        } catch (e) {}
+        return btoa(unescape(encodeURIComponent(String(pw))));
+      }
+      function applySessionToUI(sess) {
+        const sc = document.getElementById('auth-screen');
+        if (!sess) { sc.classList.remove('hidden'); return; }
+        sc.classList.add('hidden');
+        const n = document.getElementById('sidebar-user-name'), sb = document.getElementById('sidebar-user-sub'), av = document.getElementById('sidebar-user-avatar');
+        if (n) n.textContent = sess.fullName || 'Administrator';
+        if (sb) sb.textContent = sess.email || 'Mode Demo';
+        if (av) av.textContent = (sess.fullName || 'AD').slice(0, 2).toUpperCase();
+        renderNavigation(); renderCurrentView();
+      }
+      function showAuthError(msg) {
+        const el = document.getElementById('auth-error');
+        if (!el) return;
+        if (!msg) { el.classList.add('hidden'); el.textContent = ''; } else { el.textContent = msg; el.classList.remove('hidden'); }
+      }
+      document.getElementById('auth-tab-login').addEventListener('click', () => {
+        showAuthError('');
+        document.getElementById('auth-login-form').classList.remove('hidden');
+        document.getElementById('auth-register-form').classList.add('hidden');
+        document.getElementById('auth-tab-login').className = 'py-2 rounded-lg bg-surface text-navy shadow-sm';
+        document.getElementById('auth-tab-register').className = 'py-2 rounded-lg text-muted';
+      });
+      document.getElementById('auth-tab-register').addEventListener('click', () => {
+        showAuthError('');
+        document.getElementById('auth-login-form').classList.add('hidden');
+        document.getElementById('auth-register-form').classList.remove('hidden');
+        document.getElementById('auth-tab-register').className = 'py-2 rounded-lg bg-surface text-navy shadow-sm';
+        document.getElementById('auth-tab-login').className = 'py-2 rounded-lg text-muted';
+      });
+      document.getElementById('auth-register-form').addEventListener('submit', async (e) => {
+        e.preventDefault(); showAuthError('');
+        const fd = new FormData(e.target);
+        const fullName = String(fd.get('fullName') || '').trim();
+        const pondokName = String(fd.get('pondokName') || '').trim();
+        const email = String(fd.get('email') || '').trim().toLowerCase();
+        const password = String(fd.get('password') || '');
+        const users = loadUsers();
+        if (users.find(u => u.email === email)) { showAuthError('Email ini sudah terdaftar. Silakan masuk.'); return; }
+        const pwHash = await hashPassword(password);
+        const user = { id: uid('usr'), fullName, pondokName, email, pwHash };
+        users.push(user); saveUsers(users);
+        state.settings.pondokName = pondokName || state.settings.pondokName; saveState();
+        const sess = { id: user.id, fullName, email, mode: 'local' };
+        setSession(sess); applySessionToUI(sess); showToast('Akun ' + fullName + ' berhasil dibuat!');
+      });
+      document.getElementById('auth-login-form').addEventListener('submit', async (e) => {
+        e.preventDefault(); showAuthError('');
+        const fd = new FormData(e.target);
+        const email = String(fd.get('email') || '').trim().toLowerCase();
+        const pwHash = await hashPassword(String(fd.get('password') || ''));
+        const found = loadUsers().find(u => u.email === email && u.pwHash === pwHash);
+        if (!found) { showAuthError('Email atau password tidak cocok.'); return; }
+        const sess = { id: found.id, fullName: found.fullName, email: found.email, mode: 'local' };
+        setSession(sess); applySessionToUI(sess); showToast('Selamat datang, ' + found.fullName + '!');
+      });
+      document.getElementById('auth-guest-btn').addEventListener('click', () => {
+        const sess = { id: 'guest', fullName: 'Pengelola Demo', email: 'Mode Lokal', mode: 'guest' };
+        setSession(sess); applySessionToUI(sess);
+      });
+      document.getElementById('auth-google-btn').addEventListener('click', () => {
+        const clientId = (state.settings.googleClientId || '').trim();
+        if (!clientId) {
+          const sess = { id: 'guest', fullName: 'Pengelola', email: 'Hubungkan Drive di Pengaturan', mode: 'guest' };
+          setSession(sess); applySessionToUI(sess); navigate('pengaturan');
+          showToast('Masukkan Google OAuth Client ID di Pengaturan untuk Auto-Backup Drive.', 'warning');
+          return;
+        }
+        connectGoogleDrive(() => {
+          const sess = { id: 'gdrive', fullName: 'Akun Google Drive', email: 'Auto-Backup Aktif', mode: 'google' };
+          setSession(sess); applySessionToUI(sess); restoreBackupFromDrive();
+        });
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-action="logout-account"]')) return;
+        openConfirm('Keluar dari Akun', 'Kembali ke halaman login? Pastikan data sudah di-backup.', () => {
+          setSession(null); driveAccessToken = ''; window.gdriveState.connected = false; applySessionToUI(null);
+        });
+      });
       // Init
       renderNavigation();
       renderCurrentView();
+      applySessionToUI(getSession());
     })();
   </script>
 </body>
